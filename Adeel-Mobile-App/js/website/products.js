@@ -1,5 +1,5 @@
 // ==========================================
-// 2. PRODUCTS FETCH & RENDER (Exact Image 2 Design)
+// 2. PRODUCTS FETCH & RENDER (Exact Image 2 Design with Full Words)
 // ==========================================
 
 async function loadProductsFromSupabase() {
@@ -68,7 +68,7 @@ async function loadProductsFromSupabase() {
 
       let imageHtml = v.image_link ? `<img src="${v.image_link}" alt="${esc(pName)}" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\\'font-size:40px\\'>📱</div>';" />` : `<div style="font-size:40px;">📱</div>`;
 
-      // --- IMAGE 2 WALA CLEAN CARD DESIGN ---
+      // --- OLD CODE WALA DESIGN (Fonts Same) ---
       html += `<div class="p-card" data-name="${esc(pName)}" data-price="${price}" data-brand="${esc(brand.brand)}" onclick="showSpecs(${pData})" style="cursor:pointer; background: #ffffff; border-radius: 16px; padding: 15px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column;">
         
         <div class="p-brand" style="color:#64748b; font-size:11px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; margin-bottom: 5px;">${esc(brand.brand)}</div>
@@ -105,22 +105,22 @@ async function loadProductsFromSupabase() {
 
           </div>
 
-          <!-- Doosra Hissa: Installment Boxes -->
+          <!-- Doosra Hissa: Installment Boxes (Complete Words) -->
           <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:15px;">
             
-            <!-- 3 Month -->
+            <!-- 3 Months (Poora likha hai) -->
             <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:#0f172a; font-weight:700;">3 Months</span>
               <span style="font-size:13px; color:#ea580c; font-weight:800; background:#ffedd5; padding:3px 8px; border-radius:6px;">${rs(m3)}</span>
             </div>
             
-            <!-- 6 Month -->
+            <!-- 6 Months (Poora likha hai) -->
             <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:#0f172a; font-weight:700;">6 Months</span>
               <span style="font-size:13px; color:#9333ea; font-weight:800; background:#f3e8ff; padding:3px 8px; border-radius:6px;">${rs(m6)}</span>
             </div>
             
-            <!-- 9 Month -->
+            <!-- 9 Months (Poora likha hai) -->
             <div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:#0f172a; font-weight:700;">9 Months</span>
               <span style="font-size:13px; color:#0d9488; font-weight:800; background:#ccfbf1; padding:3px 8px; border-radius:6px;">${rs(m9)}</span>
