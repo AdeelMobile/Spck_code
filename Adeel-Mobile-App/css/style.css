@@ -176,3 +176,54 @@ button:focus, .nav:focus, div[onclick]:focus {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* ========================================== */
+/* NAYA CODE: SIDEBAR MENU & SUB-MENU FIX     */
+/* ========================================== */
+
+/* 1. Main Modules ka Size chota karna */
+.side .nav {
+  font-size: 14px !important; /* Pehle 15px tha, ab 14px */
+  padding: 10px 14px !important; 
+  font-weight: 500 !important;
+}
+
+/* Main icon ka size thora adjust karna */
+.side .nav span {
+  font-size: 1.1em !important; 
+}
+
+/* 2. Dropdown ke andar wale Sub-modules ki styling */
+/* Agar aapke HTML mein dropdown items ke liye alag class nahi hai, 
+   toh yeh un sab par apply hoga jo nav ke andar hain */
+.side .nav-sub, 
+.side .dropdown-menu a,
+.side .dropdown-menu button,
+.side div > a:not(.nav),
+.side div > button:not(.nav) {
+  font-size: 13px !important; 
+  color: var(--mute) !important; 
+  padding: 8px 14px 8px 42px !important; /* Left se space (indent) */
+  margin-bottom: 4px !important; /* Items ke darmiyan gap */
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  transition: 0.2s;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Sub-module par hover karne ka effect */
+.side .nav-sub:hover, 
+.side .dropdown-menu a:hover,
+.side .dropdown-menu button:hover,
+.side div > a:not(.nav):hover,
+.side div > button:not(.nav):hover {
+  background: var(--bg) !important;
+  color: var(--pri) !important; /* Hover par Blue color */
+}
