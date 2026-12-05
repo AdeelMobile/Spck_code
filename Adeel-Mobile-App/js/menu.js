@@ -104,36 +104,17 @@ function renderApp(title, contentHTML) {
   let navHtml = '';
   
   if(A) {
+    // Dashboard Link
     navHtml = `<a href="admin-dashboard.html" class="nav ${page==='admin-dashboard.html'?'on':''}" style="margin-bottom:10px;"><span>${ICONS.dashboard}</span>Dashboard</a>`;
     
-    navHtml += navAdmin.map(group => {
-      const isOpen = openCategories[group.id];
-      const hasActiveChild = group.items.some(item => item[0].split('?')[0] === page);
-      
-      let btnClass = "nav";
-      if (isOpen || hasActiveChild) btnClass += " on";
-      
-      const arrowSvg = `<svg class="arrow-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform: ${isOpen ? 'rotate(180deg)' : 'rotate(0deg)'}; transition:0.3s;"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
-      
-      return `
-        <div style="margin-bottom:6px;">
-          <div class="${btnClass}" onmousedown="event.preventDefault()" onclick="toggleDropdown('${group.id}')" style="justify-content:space-between; cursor:pointer; user-select:none;">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span class="cat-icon">${group.icon}</span>
-              <span>${group.cat}</span>
-            </div>
-            ${arrowSvg}
-          </div>
-          <div id="dd-${group.id}" style="display:${isOpen ? 'block' : 'none'}; padding-left:10px; border-left:2px solid var(--line); margin-left:12px; margin-top:4px;">
-            ${group.items.map(n => `
-              <a href="${n[0]}" class="nav ${page===n[0]?'on':''}" style="padding:8px 12px; gap:10px;">
-                <span style="display:flex; align-items:center; justify-content:center;">${n[2]}</span>${n[1]}
-              </a>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }).join('');
+    // Flatten all items from categories into a single list (No Dropdowns, No Headings)
+    const flatAdminItems = navAdmin.flatMap(group => group.items);
+    
+    navHtml += flatAdminItems.map(n => `
+      <a href="${n[0]}" class="nav ${page===n[0]?'on':''}" style="gap:10px; margin-bottom: 8px;">
+        <span style="display:flex; align-items:center; justify-content:center;">${n[2]}</span>${n[1]}
+      </a>
+    `).join('');
   } else {
     navHtml = navUser.map(n => `
       <a href="${n[0]}" class="nav ${page===n[0]?'on':''}" style="gap:10px; margin-bottom: 8px;">

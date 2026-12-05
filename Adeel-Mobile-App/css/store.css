@@ -127,70 +127,69 @@ body { background: #f8fafc; margin: 0; font-family: 'Inter', var(--fb); }
 .price-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
 
 /* ========================================== */
-/* PRODUCT GRID & CARDS (FIXED MOBILE VIEW)   */
+/* PRODUCT GRID & CARDS (FIXED FOR 4 COLUMNS) */
 /* ========================================== */
 .store-container { max-width: 1000px; margin: 0 auto; padding: 0 16px 40px; }
 
-/* Default: Mobile ke liye 1 Column */
+/* Default: Mobile ke liye 4 Columns */
 .product-grid { 
   display: grid; 
-  grid-template-columns: 1fr; /* 1 column full width */
-  gap: 16px; 
+  grid-template-columns: repeat(4, 1fr); 
+  gap: 4px; 
+  background-color: #f8fafc; 
+  padding: 4px;
+  border-radius: 8px;
 }
 
 .p-card {
-  background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; flex-direction: column;
+  background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.03); display: flex; flex-direction: column;
+  padding: 4px;
   transition: transform 0.2s;
 }
-.p-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+.p-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
 
-.p-brand { font-size: 10px; color: var(--pri); font-weight: 700; text-transform: uppercase; padding: 10px 10px 0; }
+.p-brand { font-size: 6px; color: var(--pri); font-weight: 700; text-transform: uppercase; margin-bottom: 2px; padding: 0; }
 
 .p-img {
-  height: 200px; /* Mobile par image bari kar di taake achi lage */
+  height: 40px; 
   background: #ffffff; 
   display: flex; 
   align-items: center; 
   justify-content: center; 
-  padding: 10px; 
-  margin-top: 5px;
+  margin-bottom: 4px;
   overflow: hidden;
 }
-.p-img img { 
-  max-width: 100%; 
-  max-height: 100%; 
-  object-fit: contain; 
-}
+.p-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-.p-info { padding: 15px; display: flex; flex-direction: column; flex: 1; }
-.p-name { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 8px; line-height: 1.3; }
+/* Title Area Adjustments */
+.p-title-box { margin-bottom: 4px; min-height: 18px; }
+.p-title { font-size: 7px; font-weight: 800; line-height: 1.1; color: #0f172a; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
+.p-variant { font-size: 6px; font-weight: 500; color: #64748b; margin-top: 1px; }
 
-.price-block { background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #e2e8f0; }
-.price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
-.price-row:last-child { margin-bottom: 0; }
-.price-label { color: var(--mute); }
-.price-value { font-weight: 600; color: var(--ink); }
-.price-row.main-price .price-value { font-size: 16px; color: var(--pri); }
-.price-row.down-payment .price-value { color: var(--ok); }
+/* Price Box */
+.p-price-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px; margin-bottom: 4px; }
+.p-price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+.p-advance-row { display: flex; justify-content: space-between; align-items: flex-end; }
+.currency { font-size: 6px; color: #64748b; font-weight: 600; }
+.currency.green { color: #16a34a; }
+.amount { font-size: 9px; color: #2563eb; font-weight: 800; }
+.amount.green { font-size: 8px; color: #16a34a; }
+.advance-label { font-size: 5px; color: #64748b; font-weight: 500; text-align: right; line-height: 1.1; }
 
-.p-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-.btn-action {
-  background: #fff; border: 1px solid var(--line); color: var(--ink);
-  padding: 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 4px; 
-  transition: 0.2s; text-align: center;
-}
-.btn-action:hover { background: var(--bg); }
-.verify-btn { background: var(--pri2); border-color: var(--pri); color: var(--pri); }
-.verify-btn:hover { background: var(--pri); color: #fff; }
+/* Installments */
+.p-installments { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.p-inst-item { border: 1px solid #e2e8f0; border-radius: 3px; padding: 2px 3px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+.p-inst-item > span:first-child { font-size: 6px; color: #0f172a; font-weight: 700; }
+.p-inst-item .val { font-size: 6px; font-weight: 800; padding: 1px 2px; border-radius: 2px; }
+.inst-3m .val { color: #ea580c; background: #ffedd5; }
+.inst-6m .val { color: #9333ea; background: #f3e8ff; }
+.inst-9m .val { color: #0d9488; background: #ccfbf1; }
 
-.btn-wa {
-  margin-top: auto; background: #25D366; color: #fff; text-align: center;
-  padding: 10px; border-radius: 8px; font-weight: 600; font-size: 12px;
-  text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;
-}
-.btn-wa:hover { background: #1da851; }
+/* Buttons */
+.p-actions { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
+.btn-action { width: 100%; padding: 3px 1px; border-radius: 3px; background: #fff; border: 1px solid #3b82f6; color: #2563eb; font-weight: 700; font-size: 6px; cursor: pointer; text-align: center; }
+.btn-wa { width: 100%; padding: 3px 1px; border-radius: 3px; background: #16a34a; color: white; font-weight: 700; font-size: 6px; text-decoration: none; text-align: center; display: block; }
 
 /* Modals (Popup) */
 .modal-overlay {
@@ -211,22 +210,28 @@ body { background: #f8fafc; margin: 0; font-family: 'Inter', var(--fb); }
 /* DESKTOP VIEW (Screen 768px se bari ho toh) */
 /* ========================================== */
 @media(min-width: 768px) {
-  /* Desktop par 2 columns */
-  .product-grid { 
-    grid-template-columns: repeat(2, 1fr); 
-    gap: 20px; 
-  }
+  .product-grid { gap: 16px; padding: 15px; border-radius: 15px; }
+  .p-card { padding: 12px; border-radius: 12px; }
+  .p-brand { font-size: 11px; margin-bottom: 5px; }
+  .p-img { height: 140px; margin-bottom: 12px; }
+  .p-title-box { min-height: 40px; margin-bottom: 12px; }
+  .p-title { font-size: 15px; line-height: 1.3; }
+  .p-variant { font-size: 11px; }
+  .p-price-box { padding: 10px; margin-bottom: 12px; border-radius: 8px; }
+  .p-price-row { margin-bottom: 8px; }
+  .currency { font-size: 12px; }
+  .amount { font-size: 20px; }
+  .amount.green { font-size: 16px; }
+  .advance-label { font-size: 10px; }
+  .p-installments { gap: 6px; margin-bottom: 12px; }
+  .p-inst-item { padding: 8px; border-radius: 6px; }
+  .p-inst-item > span:first-child { font-size: 12px; }
+  .p-inst-item .val { font-size: 13px; padding: 3px 8px; }
+  .p-actions { gap: 6px; }
+  .btn-action { padding: 8px; font-size: 12px; border-radius: 6px; }
+  .btn-wa { padding: 8px; font-size: 12px; border-radius: 6px; }
   
-  .p-img { height: 220px; padding: 20px; }
-  .p-info { padding: 16px; }
-  .p-brand { font-size: 12px; padding: 15px 15px 0; }
-  .p-name { font-size: 18px; margin-bottom: 12px; }
-  .price-block { padding: 12px; margin-bottom: 16px; }
-  .price-row { font-size: 13px; margin-bottom: 6px; }
-  .price-row.main-price .price-value { font-size: 18px; }
-  .p-actions { gap: 8px; margin-bottom: 15px; }
-  .btn-action { padding: 10px; font-size: 13px; border-radius: 8px; }
-  .btn-wa { padding: 12px; font-size: 14px; border-radius: 10px; gap: 8px; }
+  /* Baqi purana desktop code */
   .slide { height: 180px; }
   .slide h2 { font-size: 24px; }
   .store-logo-3d { font-size: 28px; } 
