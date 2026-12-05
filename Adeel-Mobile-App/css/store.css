@@ -169,27 +169,31 @@ body { background: #f8fafc; margin: 0; font-family: 'Inter', var(--fb); }
 .amount.green { font-size: 13px; color: #475569; } 
 .advance-label { font-size: 8px; color: #64748b; font-weight: 500; text-align: right; line-height: 1.1; }
 
-/* Installments (WHITE BACKGROUND & BIGGER FONT) */
-.p-installments { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+/* Installments (SIMPLE WHITE WITH GREY LINE & DARK GREY FONTS) */
+.p-installments { display: flex; flex-direction: column; gap: 0; margin-bottom: 8px; }
 .p-inst-item { 
-  border: 1px solid #e2e8f0; 
-  border-radius: 4px; 
-  padding: 6px 8px; 
+  border: none; 
+  border-bottom: 1px solid #e2e8f0; /* Light Grey Line */
+  border-radius: 0; 
+  padding: 8px 0; 
   display: flex; 
   justify-content: space-between; 
   align-items: center; 
-  background: #ffffff; /* Background White */
+  background: transparent; /* Simple White */
+}
+.p-inst-item:last-child { 
+  border-bottom: none; /* Aakhri item ki line remove kar di */
 }
 .p-inst-item > span:first-child { 
-  font-size: 11px; /* Thora bara kiya */
-  color: #0f172a; 
-  font-weight: 700; 
+  font-size: 11px; 
+  color: #475569; /* Font Dark Grey */
+  font-weight: 600; 
 }
 .p-inst-item .val { 
-  font-size: 11px; /* Font size barhaya */
-  font-weight: 800; 
+  font-size: 11px; 
+  font-weight: 700; 
   padding: 0; 
-  color: #0f172a; 
+  color: #475569; /* Font Dark Grey */
   background: transparent; 
 }
 
@@ -233,10 +237,12 @@ body { background: #f8fafc; margin: 0; font-family: 'Inter', var(--fb); }
   .amount { font-size: 20px; }
   .amount.green { font-size: 16px; }
   .advance-label { font-size: 10px; }
-  .p-installments { gap: 6px; margin-bottom: 12px; }
-  .p-inst-item { padding: 8px 10px; border-radius: 6px; }
-  .p-inst-item > span:first-child { font-size: 13px; } /* Desktop par bhi thora bara kiya */
-  .p-inst-item .val { font-size: 14px; padding: 0; } /* Desktop par bhi thora bara kiya */
+  
+  .p-installments { gap: 0; margin-bottom: 16px; }
+  .p-inst-item { padding: 10px 0; }
+  .p-inst-item > span:first-child { font-size: 13px; } 
+  .p-inst-item .val { font-size: 14px; } 
+  
   .p-actions { gap: 6px; }
   .btn-action { padding: 8px; font-size: 12px; border-radius: 6px; }
   .btn-wa { padding: 8px; font-size: 12px; border-radius: 6px; }
