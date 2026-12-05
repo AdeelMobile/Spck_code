@@ -19,7 +19,8 @@ async function loadProductsFromSupabase() {
   grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 2;">Loading products...</p>';
 
   try {
-    const { data: brandsData } = await supabaseClient.from('brands').select('id, brand').eq('is_active', true);
+    // Yahan 'logo_url' fetch kiya ja raha hai
+    const { data: brandsData } = await supabaseClient.from('brands').select('id, brand, logo_url').eq('is_active', true);
     const { data: models } = await supabaseClient.from('models').select('id, brand_id, model');
     const { data: variants } = await supabaseClient.from('variants').select('*');
 
@@ -31,10 +32,9 @@ async function loadProductsFromSupabase() {
     allBrands = brandsData;
     renderBrandButtons(); 
 
-    // --- YAHAN SORTING ADD KI GAYI HAI ---
-    // Yeh line products ko price ke hisaab se low-to-high sort karegi
+    // --- SORTING (Low to High) ---
     variants.sort((a, b) => (a.price || 0) - (b.price || 0));
-    // -------------------------------------
+    // ------------------------------
 
     let html = '';
     let count = 0;
@@ -73,10 +73,17 @@ async function loadProductsFromSupabase() {
 
       let imageHtml = v.image_link ? `<img src="${v.image_link}" alt="${esc(pName)}" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\\'font-size:24px\\'>📱</div>';" />` : `<div style="font-size:24px;">📱</div>`;
 
-      // --- UPDATED HTML STRUCTURE ---
-      html += `<div class="p-card" data-name="${esc(pName)}" data-price="${price}" data-brand="${esc(brand.brand)}" onclick="showSpecs(${pData})" style="cursor:pointer;">
+      // Logo Image (Agar Supabase mein logo_url mojood hai tabhi show hoga)
+      let brandLogoHtml = brand.logo_url ? `<img src="${brand.logo_url}" class="brand-logo-corner" onerror="this.style.display='none';" />` : '';
+
+      // --- UPDATED HTML STRUCTURE WITH CORNER LOGO ---
+      html += `<div class="p-card" data-name="${esc(pName)}" data-price="${price}" data-brand="${esc(brand.brand)}" onclick="showSpecs(${pData})" style="cursor:pointer; position: relative;">
         
-        <div class="p-brand">${esc(brand.brand)}</div>
+        <!-- Brand Logo (Top Left Corner) -->
+        ${brandLogoHtml}
+        
+        <!-- Brand Name (Center) -->
+        <div class="p-brand" style="text-align: center; margin-top: 2px;">${esc(brand.brand)}</div>
         
         <div class="p-img">${imageHtml}</div>
         
