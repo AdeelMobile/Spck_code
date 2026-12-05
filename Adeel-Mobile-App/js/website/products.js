@@ -1,5 +1,5 @@
 // ==========================================
-// 2. PRODUCTS FETCH & RENDER (4 Columns Mobile)
+// 2. PRODUCTS FETCH & RENDER (2 Columns Mobile)
 // ==========================================
 
 async function loadProductsFromSupabase() {
@@ -12,11 +12,11 @@ async function loadProductsFromSupabase() {
   grid.style.borderRadius = '15px';
 
   if (!supabaseClient) {
-    grid.innerHTML = '<p style="text-align:center; color:var(--bad); grid-column: span 4;">Database connection error. Please refresh.</p>';
+    grid.innerHTML = '<p style="text-align:center; color:var(--bad); grid-column: span 2;">Database connection error. Please refresh.</p>';
     return;
   }
 
-  grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 4;">Loading products...</p>';
+  grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 2;">Loading products...</p>';
 
   try {
     const { data: brandsData } = await supabaseClient.from('brands').select('id, brand').eq('is_active', true);
@@ -24,12 +24,17 @@ async function loadProductsFromSupabase() {
     const { data: variants } = await supabaseClient.from('variants').select('*');
 
     if (!variants || !models || !brandsData) {
-      grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 4;">No data found.</p>';
+      grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 2;">No data found.</p>';
       return;
     }
 
     allBrands = brandsData;
     renderBrandButtons(); 
+
+    // --- YAHAN SORTING ADD KI GAYI HAI ---
+    // Yeh line products ko price ke hisaab se low-to-high sort karegi
+    variants.sort((a, b) => (a.price || 0) - (b.price || 0));
+    // -------------------------------------
 
     let html = '';
     let count = 0;
@@ -121,13 +126,13 @@ async function loadProductsFromSupabase() {
     });
 
     if(count === 0) {
-       grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 4;">No products available.</p>';
+       grid.innerHTML = '<p style="text-align:center; color:var(--mute); grid-column: span 2;">No products available.</p>';
     } else {
        grid.innerHTML = html;
     }
 
   } catch (err) {
     console.error(err);
-    grid.innerHTML = '<p style="text-align:center; color:var(--bad); grid-column: span 4;">Error loading data.</p>';
+    grid.innerHTML = '<p style="text-align:center; color:var(--bad); grid-column: span 2;">Error loading data.</p>';
   }
 }
