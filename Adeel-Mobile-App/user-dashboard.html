@@ -219,18 +219,19 @@
 <script>
 if(!me) window.location.href='index.html';
 
-// --- SHARE LINK FUNCTION ---
+// --- SHARE LINK FUNCTION (FIXED) ---
 function shareStoreLink() {
-  // Current URL se file ka path nikalna
-  const baseUrl = window.location.href.split('?')[0].replace('user-dashboard.html', 'website.html');
+  let path = window.location.pathname;
+  let directory = path.substring(0, path.lastIndexOf('/') + 1);
+  const baseUrl = window.location.origin + directory + 'website.html';
   
-  // User ke username ke sath automatic link banana
-  const shareLink = baseUrl + '?user=' + me.username;
+  // Yahan fix kiya hai: login_username check karega pehle
+  const actualUsername = me.login_username || me.username || 'guest';
   
-  // WhatsApp message tayar karna
+  const shareLink = baseUrl + '?user=' + encodeURIComponent(actualUsername);
+  
   const text = encodeURIComponent(`Assalam o Alaikum! Adeel Mobile ki latest phones aur installments dekhne ke liye is link par click karein:\n\n${shareLink}`);
   
-  // WhatsApp open karna
   window.open(`https://wa.me/?text=${text}`, '_blank');
 }
 // ---------------------------
@@ -282,7 +283,7 @@ function loadDashboard(){
   }
 
   if (typeof D !== 'undefined' && D.sales) {
-      const mySalesData = D.sales.filter(s => s.userId === me.id || s.userId === me.username);
+      const mySalesData = D.sales.filter(s => s.userId === me.id || s.userId === (me.login_username || me.username));
       
       mySalesData.forEach(s => {
           const saleDate = new Date(s.date);
