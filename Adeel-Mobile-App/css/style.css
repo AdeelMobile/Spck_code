@@ -227,3 +227,41 @@ button:focus, .nav:focus, div[onclick]:focus {
   background: var(--bg) !important;
   color: var(--pri) !important; /* Hover par Blue color */
 }
+
+/* ========================================== */
+/* NEW: GLOBAL SCROLLABLE PILL TABS           */
+/* ========================================== */
+.top-tabs-wrap {
+  display: flex;
+  overflow-x: auto;
+  white-space: nowrap;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 5px;
+  margin-bottom: 20px;
+  scrollbar-width: none; /* Hide scrollbar Firefox */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  position: sticky;
+  top: 10px;
+  z-index: 90;
+}
+.top-tabs-wrap::-webkit-scrollbar { display: none; } /* Hide scrollbar Chrome/Safari */
+
+.top-tab {
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+  cursor: pointer;
+  transition: 0.2s;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+.top-tab.active {
+  background: var(--pri);
+  color: #fff;
+}
