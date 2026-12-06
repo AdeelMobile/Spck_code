@@ -102,8 +102,18 @@ async function submitVerification(productName) {
     return;
   }
 
+  // --- FIX: Username nikalne ka naya aur pakka tareeqa ---
   const urlParams = new URLSearchParams(window.location.search);
-  const agentUsername = urlParams.get('user') || 'guest';
+  let agentUsername = urlParams.get('user');
+  
+  // Agar URL mein user hai, toh use browser ke session mein save kar lein
+  if (agentUsername) {
+    sessionStorage.setItem('agentUsername', agentUsername);
+  } else {
+    // Agar URL se parameter ghayab ho jaye, toh session storage se uthayen
+    agentUsername = sessionStorage.getItem('agentUsername') || 'guest';
+  }
+  // -----------------------------------------------------
 
   try {
     const { error } = await supabaseClient.from('verifications').insert([{
@@ -115,7 +125,7 @@ async function submitVerification(productName) {
       loan_taken: loan,
       product: productName,
       status: 'Pending',
-      added_by: agentUsername
+      added_by: agentUsername // Ab yeh hamesha sahi username jayega
     }]);
 
     if (error) throw error;

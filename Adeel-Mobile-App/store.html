@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Online Store - Adeel Mobile</title>
+
+<!-- YEH NAYA CODE HAI: URL se user ka naam pakar kar save karne ke liye -->
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlUser = urlParams.get('user');
+  if (urlUser) {
+    sessionStorage.setItem('agentUsername', urlUser);
+  }
+</script>
+
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/store.css">
 </head>
