@@ -86,7 +86,14 @@ async function fetchData() {
 
     // Users fetch karo
     const { data: users } = await supabaseClient.from('users').select('*').neq('role', 'admin').order('name');
-    allUsers = users || [];
+    
+    // EXTRA SAFETY FILTER: Admin ko har haal me list se nikal do (chahe database me role 'Admin' ya kuch aur ho)
+    allUsers = (users || []).filter(u => 
+        u.role !== 'admin' && 
+        u.role !== 'Admin' && 
+        u.login_username !== 'admin' &&
+        u.name !== 'Administrator'
+    );
   } catch (err) {
     console.error(err);
   }

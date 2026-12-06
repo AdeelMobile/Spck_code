@@ -7,21 +7,30 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="css/style.css">
 <style>
+  /* Tabs Styling */
+  .v-tabs { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+  .v-tabs::-webkit-scrollbar { display: none; }
+  
+  .v-tab { 
+    flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; 
+    padding: 15px 10px; text-align: center; cursor: pointer; transition: 0.2s; 
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .v-tab.active { border-color: var(--pri); background: var(--pri2); box-shadow: 0 0 0 1px var(--pri); }
+  .v-tab-icon { font-size: 24px; margin-bottom: 5px; }
+  .v-tab-label { font-size: 12px; font-weight: 600; color: var(--mute); }
+  .v-tab.active .v-tab-label { color: var(--pri); }
+  .v-tab-count { font-size: 18px; font-weight: 800; color: var(--ink); line-height: 1; margin-top: 5px; }
+
+  /* Card Styling */
   .v-card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 15px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .v-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
   }
   .v-product { font-weight: 700; color: var(--ink); font-size: 15px; }
   
@@ -34,15 +43,54 @@
   .v-label { color: var(--mute); font-weight: 500; }
   .v-value { font-weight: 600; color: var(--ink); }
   .v-date { font-size: 11px; color: var(--mute); text-align: right; margin-top: 10px; }
+
+  /* Modal Styling */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 500px;
+    max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease-out; padding: 20px;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Form Inputs & Image Upload */
+  .img-upload-box { border: 2px dashed var(--line); padding: 15px; text-align: center; border-radius: 10px; background: var(--bg); margin-bottom: 15px; position: relative; transition: 0.2s; }
+  .img-upload-box:hover { border-color: var(--pri); }
+  .img-upload-box input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .img-preview { width: 100%; height: 120px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; display: none; }
 </style>
 </head>
 <body>
 <div id="root"></div>
+
+<!-- Modal for Full Edit Form -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal-content">
+    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:15px;">
+      <h3 id="modalTitle" style="margin:0;">Edit Verification</h3>
+      <button class="modal-close" onclick="closeModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--mute);">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
 <script src="js/app.js"></script>
 <script src="js/menu.js"></script>
 <script>
 if(!me) window.location.href='index.html';
 
+let allVerifications = [];
+let currentVTab = 'Pending';
+let pressTimer;
+
+// Variables for Images during Edit
+let editFrontImg = '';
+let editBackImg = '';
+
+// Fetch Data from Supabase
 async function loadMyVerifications(){
   let html = `<div class="top"><h2>My Verifications</h2></div>`;
   html += `<div id="verificationList"><p style="text-align:center; color:var(--mute);">Loading...</p></div>`;
@@ -56,19 +104,14 @@ async function loadMyVerifications(){
       return;
     }
 
-    // Dono usernames check karein
     const u1 = me.login_username;
     const u2 = me.username;
-    
-    // Debugging ke liye screen par show karein (aap isko baad mein hata sakte hain)
-    console.log("Fetching for:", u1, u2);
 
     if (!u1 && !u2) {
       listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">User details not found. Please login again.</div>`;
       return;
     }
 
-    // Query lagayein dono names ke liye (OR condition)
     let query = supabaseClient.from('verifications').select('*').order('created_at', { ascending: false });
     
     if (u1 && u2) {
@@ -83,32 +126,76 @@ async function loadMyVerifications(){
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
-      // Agar data nahi mila toh debug message show karein taake pata chale code kis naam se dhoond raha tha
-      listContainer.innerHTML = `
-        <div class="card" style="text-align:center; padding:40px;">
-          <div style="font-size:40px; margin-bottom:10px;">📭</div>
-          <p style="color:var(--mute);">Aapki koi verification abhi tak nahi aayi.</p>
-          <div style="margin-top:15px; font-size:11px; color:#94a3b8; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
-            <b>Debug Info:</b><br>
-            Searching in database for username:<br>
-            1. ${u1 || 'N/A'}<br>
-            2. ${u2 || 'N/A'}
-          </div>
-        </div>`;
-      return;
-    }
+    allVerifications = data || [];
+    renderUI(); // Render Tabs & List
 
-    let listHtml = '';
-    data.forEach(v => {
+  } catch (err) {
+    console.error("Verification Fetch Error:", err);
+    if (listContainer) {
+      listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">Data load error: ${err.message}</div>`;
+    }
+  }
+}
+
+// Render Tabs & Cards
+function renderUI() {
+  const listContainer = document.getElementById('verificationList');
+  if(!listContainer) return;
+
+  // Calculate Counts
+  const cPending = allVerifications.filter(x => x.status === 'Pending' || !x.status).length;
+  const cApproved = allVerifications.filter(x => x.status === 'Approved').length;
+  const cRejected = allVerifications.filter(x => x.status === 'Rejected').length;
+
+  // Filter List based on Tab
+  let filtered = allVerifications.filter(x => {
+      if (currentVTab === 'Pending') return x.status === 'Pending' || !x.status;
+      return x.status === currentVTab;
+  });
+
+  // Build Tabs HTML
+  let tabsHtml = `
+    <div class="v-tabs">
+      <div class="v-tab ${currentVTab === 'Pending' ? 'active' : ''}" onclick="switchTab('Pending')">
+        <div class="v-tab-icon">⏳</div>
+        <div class="v-tab-label">Pending</div>
+        <div class="v-tab-count">${cPending}</div>
+      </div>
+      <div class="v-tab ${currentVTab === 'Approved' ? 'active' : ''}" onclick="switchTab('Approved')">
+        <div class="v-tab-icon">✅</div>
+        <div class="v-tab-label">Approved</div>
+        <div class="v-tab-count">${cApproved}</div>
+      </div>
+      <div class="v-tab ${currentVTab === 'Rejected' ? 'active' : ''}" onclick="switchTab('Rejected')">
+        <div class="v-tab-icon">❌</div>
+        <div class="v-tab-label">Rejected</div>
+        <div class="v-tab-count">${cRejected}</div>
+      </div>
+    </div>
+  `;
+
+  // Build Cards HTML
+  let cardsHtml = '';
+  if (filtered.length === 0) {
+    cardsHtml = `
+      <div class="card" style="text-align:center; padding:40px;">
+        <div style="font-size:40px; margin-bottom:10px;">📭</div>
+        <p style="color:var(--mute);">Is section mein koi verification nahi hai.</p>
+      </div>`;
+  } else {
+    filtered.forEach(v => {
       let statusClass = 'pending';
       if (v.status === 'Approved') statusClass = 'approved';
       else if (v.status === 'Rejected') statusClass = 'rejected';
 
       const dateStr = v.created_at ? new Date(v.created_at).toLocaleDateString('en-GB') : 'N/A';
 
-      listHtml += `
-        <div class="v-card">
+      // Long Press Events Added Here
+      cardsHtml += `
+        <div class="v-card" 
+             onmousedown="startPress('${v.id}')" onmouseup="cancelPress()" onmouseleave="cancelPress()"
+             ontouchstart="startPress('${v.id}')" ontouchend="cancelPress()" ontouchcancel="cancelPress()">
+          
           <div class="v-header">
             <div class="v-product">${esc(v.product || 'Unknown Product')}</div>
             <div class="v-status ${statusClass}">${esc(v.status || 'Pending')}</div>
@@ -126,17 +213,156 @@ async function loadMyVerifications(){
             <span class="v-value">${esc(v.cnic || 'N/A')}</span>
           </div>
           <div class="v-date">Date: ${dateStr}</div>
+          <div style="text-align:center; font-size:10px; color:#cbd5e1; margin-top:8px;">(Hold to Edit)</div>
         </div>
       `;
     });
+  }
 
-    listContainer.innerHTML = listHtml;
+  listContainer.innerHTML = tabsHtml + cardsHtml;
+}
 
+function switchTab(tab) {
+  currentVTab = tab;
+  renderUI();
+}
+
+// Long Press Logic
+function startPress(id) {
+  pressTimer = setTimeout(() => {
+    openEditVerify(id);
+  }, 600); // 600ms hold to edit
+}
+function cancelPress() {
+  clearTimeout(pressTimer);
+}
+
+// Open Full Edit Popup
+function openEditVerify(id) {
+  const v = allVerifications.find(x => String(x.id) === String(id));
+  if(!v) return;
+
+  // Set global image variables to existing ones
+  editFrontImg = v.front_img || '';
+  editBackImg = v.back_img || '';
+
+  let html = `
+    <label>Product Name</label>
+    <input id="edit_v_product" value="${esc(v.product || '')}">
+
+    <label>Customer Name *</label>
+    <input id="edit_v_name" value="${esc(v.name)}">
+    
+    <label>WhatsApp Number *</label>
+    <input id="edit_v_phone" value="${esc(v.phone)}">
+    
+    <label>CNIC Number</label>
+    <input id="edit_v_cnic" value="${esc(v.cnic || '')}">
+
+    <label style="margin-top:10px; display:block;">ID Card Front Image</label>
+    <div class="img-upload-box">
+      <span style="color:var(--pri); font-weight:600; font-size:14px;">📷 Click to Change Front Image</span>
+      <input type="file" accept="image/*" onchange="resizeAndPreview(this, 'front')">
+    </div>
+    <img id="preview_front" class="img-preview" src="${v.front_img || ''}" style="display: ${v.front_img ? 'block' : 'none'};">
+
+    <label style="margin-top:10px; display:block;">ID Card Back Image</label>
+    <div class="img-upload-box">
+      <span style="color:var(--pri); font-weight:600; font-size:14px;">📷 Click to Change Back Image</span>
+      <input type="file" accept="image/*" onchange="resizeAndPreview(this, 'back')">
+    </div>
+    <img id="preview_back" class="img-preview" src="${v.back_img || ''}" style="display: ${v.back_img ? 'block' : 'none'};">
+
+    <label>Have you taken any online loan?</label>
+    <select id="edit_v_loan">
+      <option value="No" ${v.loan_taken === 'No' ? 'selected' : ''}>No</option>
+      <option value="Yes" ${v.loan_taken === 'Yes' ? 'selected' : ''}>Yes</option>
+    </select>
+
+    <div style="margin-top:20px; display:flex; gap:10px;">
+      <button class="btn" style="flex:1;" onclick="saveEditedVerify('${v.id}')">Save Changes</button>
+      <button class="btn sec" style="flex:1;" onclick="closeModal()">Cancel</button>
+    </div>
+  `;
+  
+  document.getElementById('modalTitle').innerText = 'Edit Verification';
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('infoModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('infoModal').classList.remove('open');
+}
+
+// Image Resize and Preview function (Copied from website logic)
+function resizeAndPreview(input, type) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let width = img.width;
+      let height = img.height;
+      const maxSize = 600;
+      if (width > maxSize) {
+        height = Math.round((height * maxSize) / width);
+        width = maxSize;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      
+      const base64Image = canvas.toDataURL('image/jpeg', 0.7);
+      
+      if(type === 'front') editFrontImg = base64Image;
+      if(type === 'back') editBackImg = base64Image;
+
+      const previewId = type === 'front' ? 'preview_front' : 'preview_back';
+      const previewEl = document.getElementById(previewId);
+      if(previewEl) {
+        previewEl.src = base64Image;
+        previewEl.style.display = 'block';
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Save Changes to Supabase
+async function saveEditedVerify(id) {
+  const product = document.getElementById('edit_v_product').value.trim();
+  const name = document.getElementById('edit_v_name').value.trim();
+  const phone = document.getElementById('edit_v_phone').value.trim();
+  const cnic = document.getElementById('edit_v_cnic').value.trim();
+  const loan = document.getElementById('edit_v_loan').value;
+
+  if(!name || !phone) return alert('Name and phone are required.');
+
+  try {
+    const { error } = await supabaseClient.from('verifications').update({
+      product: product,
+      name: name,
+      phone: phone,
+      cnic: cnic,
+      loan_taken: loan,
+      front_img: editFrontImg,
+      back_img: editBackImg
+    }).eq('id', id);
+
+    if (error) throw error;
+
+    alert('Verification updated successfully!');
+    closeModal();
+    loadMyVerifications(); // Refresh list
+    
   } catch (err) {
-    console.error("Verification Fetch Error:", err);
-    if (listContainer) {
-      listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">Data load error: ${err.message}</div>`;
-    }
+    alert('Error updating: ' + err.message);
   }
 }
 
