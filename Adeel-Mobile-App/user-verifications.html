@@ -4,7 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Verifications - Adeel Mobile</title>
+<!-- YEH SCRIPT TAG MISSING THA, AB ADD KAR DIYA HAI -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="css/style.css">
+<style>
+  .v-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  }
+  .v-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .v-product { font-weight: 700; color: var(--ink); font-size: 15px; }
+  
+  .v-status { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .v-status.pending { background: #fef3c7; color: #92400e; }
+  .v-status.approved { background: #d1fae5; color: #065f46; }
+  .v-status.rejected { background: #fee2e2; color: #991b1b; }
+  
+  .v-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+  .v-label { color: var(--mute); font-weight: 500; }
+  .v-value { font-weight: 600; color: var(--ink); }
+  .v-date { font-size: 11px; color: var(--mute); text-align: right; margin-top: 10px; }
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -13,15 +44,86 @@
 <script>
 if(!me) window.location.href='index.html';
 
-function loadMyVerifications(){
+async function loadMyVerifications(){
   let html = `<div class="top"><h2>My Verifications</h2></div>`;
-  
-  html += `<div class="card" style="text-align:center; padding:40px;">
-    <div style="font-size:40px; margin-bottom:10px;">📭</div>
-    <p style="color:var(--mute);">Aapki koi verification abhi pending nahi hai.</p>
-  </div>`;
-
+  html += `<div id="verificationList"><p style="text-align:center; color:var(--mute);">Loading...</p></div>`;
   renderApp('My Verifications', html);
+
+  const listContainer = document.getElementById('verificationList');
+
+  try {
+    // Check karein ke Supabase client mojood hai
+    if (typeof supabaseClient === 'undefined' || !supabaseClient) {
+      listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">Database connection failed. Please refresh.</div>`;
+      return;
+    }
+
+    // User ka username uthana (agar me.username na ho toh me.login_username use karein)
+    const agentName = me.username || me.login_username;
+
+    if (!agentName) {
+      listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">User details not found. Please login again.</div>`;
+      return;
+    }
+
+    // Supabase se data fetch karna (sirf apni verifications)
+    const { data, error } = await supabaseClient
+      .from('verifications')
+      .select('*')
+      .eq('added_by', agentName)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      listContainer.innerHTML = `
+        <div class="card" style="text-align:center; padding:40px;">
+          <div style="font-size:40px; margin-bottom:10px;">📭</div>
+          <p style="color:var(--mute);">Aapki koi verification abhi tak nahi aayi.</p>
+        </div>`;
+      return;
+    }
+
+    // Data show karna
+    let listHtml = '';
+    data.forEach(v => {
+      let statusClass = 'pending';
+      if (v.status === 'Approved') statusClass = 'approved';
+      else if (v.status === 'Rejected') statusClass = 'rejected';
+
+      const dateStr = v.created_at ? new Date(v.created_at).toLocaleDateString('en-GB') : 'N/A';
+
+      listHtml += `
+        <div class="v-card">
+          <div class="v-header">
+            <div class="v-product">${esc(v.product || 'Unknown Product')}</div>
+            <div class="v-status ${statusClass}">${esc(v.status || 'Pending')}</div>
+          </div>
+          <div class="v-row">
+            <span class="v-label">Customer Name:</span>
+            <span class="v-value">${esc(v.name)}</span>
+          </div>
+          <div class="v-row">
+            <span class="v-label">Phone:</span>
+            <span class="v-value">${esc(v.phone)}</span>
+          </div>
+          <div class="v-row">
+            <span class="v-label">CNIC:</span>
+            <span class="v-value">${esc(v.cnic || 'N/A')}</span>
+          </div>
+          <div class="v-date">Date: ${dateStr}</div>
+        </div>
+      `;
+    });
+
+    listContainer.innerHTML = listHtml;
+
+  } catch (err) {
+    console.error("Verification Fetch Error:", err);
+    if (listContainer) {
+      listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">Data load error: ${err.message}</div>`;
+    }
+  }
 }
 
 loadMyVerifications();

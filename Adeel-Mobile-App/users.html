@@ -53,6 +53,14 @@
   .brand-profit-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); }
   .brand-profit-item span { font-size: 13px; font-weight: 600; color: var(--ink); }
   .brand-profit-item input { width: 60px; padding: 6px; margin: 0; text-align: center; border-radius: 6px; font-size: 13px; }
+  
+  /* Naya Delete Button Style */
+  .btn-delete-user {
+    width: 100%; margin-top: 15px; padding: 10px; border-radius: 8px;
+    background: #fee2e2; color: #dc2626; border: 1px solid #fecaca;
+    font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s;
+  }
+  .btn-delete-user:hover { background: #dc2626; color: #fff; }
 </style>
 </head>
 <body>
@@ -213,6 +221,10 @@ async function loadUsers() {
       <button class="btn" style="flex:1;" onclick="saveUser()">${editUserId ? 'Update User' : 'Save User'}</button>
       ${editUserId ? `<button class="btn sec" style="flex:1;" onclick="cancelEdit()">Cancel</button>` : ''}
     </div>
+    
+    <!-- NAYA DELETE BUTTON -->
+    ${editUserId ? `<button class="btn-delete-user" onclick="deleteUser('${editUserId}')">🗑️ Delete User</button>` : ''}
+    
   </div>
   `;
 
@@ -237,6 +249,23 @@ function cancelEdit() {
   editUserId = null; 
   currentTab = 'all'; 
   loadUsers();
+}
+
+// NAYA DELETE FUNCTION
+async function deleteUser(id) {
+  const confirmDelete = confirm("Kya aap waqai is user ko delete karna chahte hain? Yeh wapis nahi aayega.");
+  if (!confirmDelete) return;
+
+  try {
+    const { error } = await supabaseClient.from('users').delete().eq('id', id);
+    if (error) throw error;
+    
+    alert('User deleted successfully!');
+    editUserId = null; 
+    switchTab('all'); // Wapis list par le jayega aur list refresh karega
+  } catch (err) {
+    alert('Error deleting user: ' + err.message);
+  }
 }
 
 async function saveUser() {

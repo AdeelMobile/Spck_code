@@ -23,7 +23,8 @@ const ICONS = {
   appearance: '<svg width="20" height="20" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>',
   installment: '<svg width="20" height="20" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>',
   pos: '<svg width="20" height="20" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16.01" y2="14"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="16" y1="18" x2="16.01" y2="18"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="8" y1="18" x2="8.01" y2="18"></line></svg>',
-  design: '<svg width="20" height="20" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>'
+  design: '<svg width="20" height="20" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>',
+  logout: '<svg width="20" height="20" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>'
 };
 
 // --- GLOBAL FIX FOR MENU BUTTON (☰) ---
@@ -49,7 +50,7 @@ function renderApp(title, contentHTML) {
   
   const A = me.role === 'admin';
 
-  // Admin Menu (Saari categories aur links)
+  // Admin Menu
   const navAdmin = [
     { id: 'installment', cat: 'Installment', icon: ICONS.installment, items: [
       ['users.html', 'Users', ICONS.users],
@@ -89,7 +90,7 @@ function renderApp(title, contentHTML) {
     ]}
   ];
 
-  // USER Menu (Sirf 5 Items)
+  // USER Menu
   const navUser = [
     ['user-dashboard.html', 'Dashboard', ICONS.dashboard],
     ['user-verifications.html', 'My Verifications', ICONS.verify],
@@ -104,12 +105,8 @@ function renderApp(title, contentHTML) {
   let navHtml = '';
   
   if(A) {
-    // Dashboard Link
     navHtml = `<a href="admin-dashboard.html" class="nav ${page==='admin-dashboard.html'?'on':''}" style="margin-bottom:10px;"><span>${ICONS.dashboard}</span>Dashboard</a>`;
-    
-    // Flatten all items from categories into a single list (No Dropdowns, No Headings)
     const flatAdminItems = navAdmin.flatMap(group => group.items);
-    
     navHtml += flatAdminItems.map(n => `
       <a href="${n[0]}" class="nav ${page===n[0]?'on':''}" style="gap:10px; margin-bottom: 8px;">
         <span style="display:flex; align-items:center; justify-content:center;">${n[2]}</span>${n[1]}
@@ -129,18 +126,25 @@ function renderApp(title, contentHTML) {
       <button class="burger" onclick="toggleMenu()">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
       </button>
-      <b>${esc(D.settings.shop)}</b>
+      <b>${A ? 'Admin Panel' : esc(me.name)}</b>
     </div>
     <div class="scrim" id="scr" onclick="toggleMenu(0)"></div>
-    <aside class="side" id="sd">
-      <div class="brand" style="margin-bottom:15px;">${esc(D.settings.shop)}</div>
+    
+    <!-- Yahan padding-bottom add ki hai taake bottom nav logout button ko na dhake -->
+    <aside class="side" id="sd" style="padding-bottom: 90px !important;">
+      
+      <div class="brand" style="margin-bottom:15px;">${A ? 'Admin Panel' : esc(me.name)}</div>
       
       ${navHtml}
       
-      <div class="who">
-        ${esc(me.name)} (${me.role})<br>
-        <button class="btn sec sm" style="margin-top:8px" onclick="logout()">Logout</button>
+      <!-- LOGOUT BUTTON -->
+      <div style="margin-top: auto; padding-top: 15px; border-top: 1px solid var(--line);">
+        <button class="nav" onclick="logout()" style="color: #ef4444; width: 100%; text-align: left; background: transparent; border: none; padding: 12px; font-weight: 600; display: flex; align-items: center; gap: 10px; cursor: pointer;">
+          <span style="display:flex; align-items:center; justify-content:center;">${ICONS.logout}</span>
+          Logout
+        </button>
       </div>
+      
     </aside>
     <main class="main">${contentHTML}</main>
   </div>`;

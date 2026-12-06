@@ -26,7 +26,7 @@
   .cust-table th { background: #f8fafc; color: var(--mute); font-size: 12px; font-weight: 700; text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .cust-table td { padding: 10px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink); vertical-align: middle; }
   .cust-table tr:last-child td { border-bottom: none; }
-  .cust-table tr:hover { background: #f8fafc; }
+  .cust-table tr:hover { background: #f8fafc; cursor: pointer; }
   .sno-col { color: var(--mute); font-weight: 600; text-align: center; width: 40px; }
 
   .badge { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; display: inline-block; text-transform: uppercase; }
@@ -140,8 +140,9 @@ function getCustomersHtml() {
 
     const dateStr = c.verify_date ? new Date(c.verify_date).toLocaleDateString('en-GB') : (c.created_at ? new Date(c.created_at).toLocaleDateString('en-GB') : 'N/A');
 
+    // Yahan Row par onclick lagaya hai taake click karne par Edit popup khule
     return `
-      <tr>
+      <tr onclick="openEditCustomer('${c.id}')">
         <td class="sno-col">${index + 1}</td>
         <td><b>${esc(c.name)}</b></td>
         <td>${esc(c.phone)}</td>
@@ -149,7 +150,7 @@ function getCustomersHtml() {
         <td>${dateStr}</td>
         <td><span class="badge ${statusClass}">${statusText}</span></td>
         <td>
-          <a href="${waLink}" target="_blank" class="btn-wa-sm">
+          <a href="${waLink}" target="_blank" class="btn-wa-sm" onclick="event.stopPropagation()">
             <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             WhatsApp
           </a>
@@ -250,6 +251,94 @@ function handleSearch(val) {
   const container = document.getElementById('customerListContainer');
   if(container) container.innerHTML = getCustomersHtml();
 }
+
+// ==========================================
+// NEW: EDIT & DELETE CUSTOMER FUNCTIONS
+// ==========================================
+function openEditCustomer(id) {
+  const c = allCustomers.find(x => x.id === id);
+  if (!c) return;
+
+  let html = `
+    <h3 style="margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:10px;">Edit Customer</h3>
+    
+    <label>Customer Name</label>
+    <input id="edit_c_name" value="${esc(c.name)}">
+    
+    <label>Phone Number</label>
+    <input id="edit_c_phone" value="${esc(c.phone)}">
+    
+    <label>Type</label>
+    <select id="edit_c_type">
+      <option value="Installment" ${c.type==='Installment'?'selected':''}>Installment Customer</option>
+      <option value="Marketing" ${c.type==='Marketing'?'selected':''}>Marketing Lead</option>
+      <option value="WhatsApp Lead" ${c.type==='WhatsApp Lead'?'selected':''}>WhatsApp Lead</option>
+      <option value="General" ${c.type==='General'?'selected':''}>General</option>
+    </select>
+
+    <label>Status</label>
+    <select id="edit_c_status">
+      <option value="Pending" ${c.verify_status==='Pending'?'selected':''}>Pending</option>
+      <option value="Approved" ${c.verify_status==='Approved'?'selected':''}>Approved</option>
+      <option value="Rejected" ${c.verify_status==='Rejected'?'selected':''}>Rejected</option>
+      <option value="Active" ${c.verify_status==='Active'?'selected':''}>Active</option>
+    </select>
+
+    <div style="margin-top:20px; display:flex; gap:10px;">
+      <button class="btn" style="flex:1;" onclick="saveEditedCustomer('${id}')">Update</button>
+      <button class="btn sec" style="flex:1;" onclick="modal()">Cancel</button>
+    </div>
+    
+    <!-- DELETE BUTTON -->
+    <button class="btn red" style="width:100%; margin-top:10px; background:#fee2e2; color:#dc2626; border:1px solid #fecaca;" onclick="deleteCustomer('${id}')">
+      🗑️ Delete Customer
+    </button>
+  `;
+  modal(html);
+}
+
+async function saveEditedCustomer(id) {
+  const name = v('edit_c_name').trim() || 'Unknown';
+  const phone = v('edit_c_phone').trim();
+  const type = v('edit_c_type');
+  const status = v('edit_c_status');
+
+  if(!phone) return alert('Phone number required');
+
+  try {
+    const { error } = await supabaseClient.from('customers').update({
+      name: name,
+      phone: phone,
+      type: type,
+      verify_status: status
+    }).eq('id', id);
+    
+    if (error) throw error;
+    
+    alert('Customer updated successfully!');
+    modal(); // Close popup
+    loadCustomers(); // Refresh list
+  } catch (err) {
+    alert('Error updating: ' + err.message);
+  }
+}
+
+async function deleteCustomer(id) {
+  const confirmDelete = confirm("Kya aap waqai is customer ko delete karna chahte hain? Yeh wapis nahi aayega.");
+  if (!confirmDelete) return;
+
+  try {
+    const { error } = await supabaseClient.from('customers').delete().eq('id', id);
+    if (error) throw error;
+    
+    alert('Customer deleted successfully!');
+    modal(); // Close popup
+    loadCustomers(); // Refresh list
+  } catch (err) {
+    alert('Error deleting: ' + err.message);
+  }
+}
+// ==========================================
 
 function openAddCustomer() {
   let html = `
