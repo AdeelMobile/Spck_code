@@ -4,7 +4,34 @@
 body { 
   background: #f8fafc; 
   margin: 0; 
-  font-family: 'Inter', var(--fb), sans-serif; /* Base font Inter */
+  font-family: 'Inter', var(--fb), sans-serif; 
+}
+
+/* GLOBAL FLOATING WHATSAPP BUTTON */
+#globalWaBtn {
+  position: fixed;
+  bottom: 20px; 
+  right: 20px;  
+  width: 60px;
+  height: 60px;
+  background-color: #25D366; 
+  color: white;
+  border-radius: 50%; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+  z-index: 9999; 
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+#globalWaBtn:active {
+  transform: scale(0.9); 
+}
+#globalWaBtn svg {
+  width: 32px;
+  height: 32px;
+  fill: white;
 }
 
 /* Header Section */
@@ -18,11 +45,11 @@ body {
   box-shadow: 0 2px 10px rgba(0,0,0,0.02);
 }
 
-/* 3D ANIMATED LOGO (BLACK) - Thora aur bara size */
+/* 3D ANIMATED LOGO (BLACK) */
 .store-logo-3d {
   font-size: 24px; 
   margin: 0 0 2px 0; 
-  font-family: 'Inter', sans-serif; /* Heading font Inter */
+  font-family: 'Inter', sans-serif; 
   font-weight: 900;
   letter-spacing: 0;
   color: #000000;
@@ -36,12 +63,12 @@ body {
   100% { transform: translateY(0px); }
 }
 
-/* Typewriter Animation har 10 second baad */
+/* Typewriter Animation */
 .store-tagline {
   font-size: 12px; 
   margin: 0; 
   color: #64748b; 
-  font-family: 'Inter', var(--fb), sans-serif; /* Inter font */
+  font-family: 'Inter', var(--fb), sans-serif; 
   overflow: hidden; 
   white-space: nowrap; 
   border-right: 2px solid #64748b;
@@ -126,16 +153,13 @@ body {
 .price-btn:hover { border-color: var(--pri); }
 .price-btn.active { background: var(--pri); color: #fff; border-color: var(--pri); }
 
-/* ========================================== */
-/* PRODUCT GRID & CARDS (GLOBAL STANDARD SIZE) */
-/* ========================================== */
-.store-container { max-width: 1000px; margin: 0 auto; padding: 0 10px 40px; }
+/* PRODUCT GRID & CARDS */
+.store-container { max-width: 1000px; margin: 0 auto; padding: 0 4px 80px; } 
 
-/* Default: Mobile ke liye 2 Columns (1 2 / 3 4) */
 .product-grid { 
   display: grid; 
   grid-template-columns: repeat(2, 1fr); 
-  gap: 10px; 
+  gap: 6px; 
   background-color: #f8fafc; 
   padding: 0; 
   border-radius: 12px;
@@ -150,7 +174,6 @@ body {
 }
 .p-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
 
-/* --- LOGO KI STYLING (BLACK & BIGGER) --- */
 .brand-logo-corner {
   position: absolute;
   top: 8px;
@@ -160,10 +183,9 @@ body {
   max-width: 60px; 
   object-fit: contain;
   z-index: 2;
-  filter: brightness(0) saturate(100%); /* Logo Black */
+  filter: brightness(0) saturate(100%); 
 }
 
-/* Brand name - Inter Font */
 .p-brand { 
   font-family: 'Inter', sans-serif;
   font-size: 9px; 
@@ -174,10 +196,9 @@ body {
   padding: 0; 
 }
 
-/* Global Standard Image Size (Auto Adjust) */
 .p-img {
   width: 100%;
-  aspect-ratio: 1 / 1; /* Perfect Square */
+  aspect-ratio: 1 / 1; 
   background: #ffffff; 
   display: flex; 
   align-items: center; 
@@ -187,11 +208,10 @@ body {
 }
 .p-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-/* Title Area Adjustments - Inter Font */
 .p-title-box { margin-bottom: 8px; min-height: 32px; }
 .p-title { 
   font-family: 'Inter', sans-serif;
-  font-size: clamp(12px, 3.5vw, 14px); /* Auto Adjust Font */
+  font-size: clamp(12px, 3.5vw, 14px); 
   font-weight: 600; 
   line-height: 1.2; 
   color: #000000; 
@@ -209,20 +229,16 @@ body {
   margin-top: 2px; 
 }
 
-/* Price Box */
 .p-price-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; margin-bottom: 8px; }
 .p-price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .p-advance-row { display: flex; justify-content: space-between; align-items: flex-end; }
 
-/* Price Numbers - Inter Font */
 .currency { font-family: 'Inter', sans-serif; font-size: clamp(9px, 2.5vw, 10px); color: #64748b; font-weight: 600; }
 .currency.green { color: #475569; } 
 .amount { font-family: 'Inter', sans-serif; font-size: clamp(14px, 4vw, 16px); color: #0f172a; font-weight: 700; } 
 .amount.green { font-family: 'Inter', sans-serif; font-size: clamp(12px, 3.5vw, 14px); color: #475569; font-weight: 600; } 
-
 .advance-label { font-family: 'Inter', sans-serif; font-size: clamp(7px, 2vw, 8px); color: #64748b; font-weight: 500; text-align: right; line-height: 1.1; }
 
-/* Installments */
 .p-installments { display: flex; flex-direction: column; gap: 0; margin-bottom: 8px; }
 .p-inst-item { 
   border: none; 
@@ -234,56 +250,45 @@ body {
   align-items: center; 
   background: transparent; 
 }
-.p-inst-item:last-child { 
-  border-bottom: none; 
-}
+.p-inst-item:last-child { border-bottom: none; }
+.p-inst-item > span:first-child { font-family: 'Inter', sans-serif; font-size: clamp(10px, 2.8vw, 11px); color: #475569; font-weight: 500; }
+.p-inst-item .val { font-family: 'Inter', sans-serif; font-size: clamp(10px, 2.8vw, 11px); font-weight: 600; padding: 0; color: #000000; background: transparent; }
 
-/* Installment Text - Inter Font */
-.p-inst-item > span:first-child { 
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(10px, 2.8vw, 11px); 
-  color: #475569; 
-  font-weight: 500; 
-}
-.p-inst-item .val { 
-  font-family: 'Inter', sans-serif;
-  font-size: clamp(10px, 2.8vw, 11px); 
-  font-weight: 600; 
-  padding: 0; 
-  color: #000000; /* Yahan color black kar diya hai */
-  background: transparent; 
-}
-
-/* Buttons */
+/* NAYA: PROFESSIONAL VERIFICATION BUTTON */
 .p-actions { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+
 .btn-action { 
   font-family: 'Inter', sans-serif; 
   width: 100%; 
-  padding: 8px; 
-  border-radius: 4px; 
-  background: #fff; 
-  border: 1px solid #3b82f6; 
-  color: #2563eb; 
-  font-weight: 700; 
-  font-size: clamp(10px, 2.5vw, 11px); 
+  padding: 10px; 
+  border-radius: 8px; 
+  background: var(--pri); /* Blue Background */
+  border: 1px solid var(--pri); 
+  color: #ffffff; 
+  font-weight: 600; 
+  font-size: clamp(11px, 3vw, 13px); /* Standard Font Size */
   cursor: pointer; 
-  text-align: center; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s, transform 0.2s;
 }
-.btn-wa { 
-  font-family: 'Inter', sans-serif; 
-  width: 100%; 
-  padding: 8px; 
-  border-radius: 4px; 
-  background: #16a34a; 
-  color: white; 
-  font-weight: 700; 
-  font-size: clamp(10px, 2.5vw, 11px); 
-  text-decoration: none; 
-  text-align: center; 
-  display: block; 
+.btn-action:hover { background: #1d4ed8; border-color: #1d4ed8; }
+.btn-action:active { transform: scale(0.98); }
+
+/* Icon Styling inside Button */
+.btn-action svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* Modals (Popup) */
+/* Modals */
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px);
   display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
@@ -299,11 +304,9 @@ body {
 .modal-close { background: var(--bg); border: 0; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; cursor: pointer; }
 .modal-body { padding: 20px; }
 
-/* ========================================== */
-/* DESKTOP VIEW (Screen 768px se bari ho toh) */
-/* ========================================== */
+/* DESKTOP VIEW */
 @media(min-width: 768px) {
-  .store-container { padding: 0 16px 40px; } 
+  .store-container { padding: 0 16px 80px; } 
   .product-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; border-radius: 15px; }
   .p-card { padding: 12px; border-radius: 12px; }
   .p-brand { font-size: 11px; margin-bottom: 5px; }
@@ -326,8 +329,7 @@ body {
   .p-inst-item .val { font-size: 14px; } 
   
   .p-actions { gap: 6px; }
-  .btn-action { padding: 8px; font-size: 12px; border-radius: 6px; }
-  .btn-wa { padding: 8px; font-size: 12px; border-radius: 6px; }
+  .btn-action { padding: 10px; font-size: 14px; }
   
   .brand-logo-corner { height: 32px; top: 12px; left: 12px; max-width: 80px; } 
   

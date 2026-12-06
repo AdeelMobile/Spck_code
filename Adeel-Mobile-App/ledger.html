@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Users Ledger - Adeel Mobile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* Summary Card Styling */
+  .ledger-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer; 
+    transition: 0.2s;
+  }
+  .ledger-card:active { transform: scale(0.98); border-color: var(--pri); }
+  
+  .l-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 10px;
+  }
+  .l-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .l-agent { font-size: 12px; color: var(--mute); margin-top: 2px; }
+  
+  .l-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    text-align: center;
+  }
+  .l-stat-box {
+    background: var(--bg);
+    padding: 10px 5px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .l-stat-box small { display: block; font-size: 10px; color: var(--mute); font-weight: 600; margin-bottom: 4px; }
+  .l-stat-box b { font-size: 14px; font-weight: 800; }
+  .l-stat-box.profit b { color: var(--pri); }
+  .l-stat-box.paid b { color: var(--ok); }
+  .l-stat-box.pending b { color: var(--bad); }
+
+  .l-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 5px;
+  }
+  .pay-btn {
+    background: var(--pri);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: 0.2s;
+  }
+  .pay-btn:active { transform: scale(0.95); }
+
+  /* Modals Base */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 500px;
+    max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease-out; padding: 20px;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Standard Table Format */
+  .ledger-table-wrap { overflow-x: auto; margin-top: 15px; border-radius: 8px; border: 1px solid var(--line); }
+  .ledger-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    font-size: 13px; 
+    min-width: 500px; 
+    background: #fff;
+    table-layout: auto;
+  }
+  .ledger-table th, .ledger-table td { 
+    padding: 12px 10px; 
+    text-align: left; 
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .ledger-table th { 
+    background: #f8fafc; 
+    color: var(--ink); 
+    font-weight: 600; 
+    font-size: 13px; 
+    text-transform: capitalize;
+  }
+  .ledger-table td b { color: var(--ink); font-size: 13px; }
+  
+  .text-red { color: var(--bad); font-weight: 600; }
+  .text-green { color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- Modal 1: Pay Profit Entry -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:15px;">
+      <h3 style="margin:0; color:var(--pri);">Pay Profit</h3>
+      <button onclick="closePayModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--mute);">✕</button>
+    </div>
+    
+    <input type="hidden" id="pay_user_id">
+    <input type="hidden" id="pay_user_name">
+    
+    <label>Enter Amount (Rs)</label>
+    <input type="number" id="pay_amount" placeholder="e.g. 5000">
+    
+    <label>Date</label>
+    <input type="date" id="pay_date">
+    
+    <div style="margin-top:20px; display:flex; gap:10px;">
+      <button class="btn" style="flex:1;" onclick="savePayment()">Save Payment</button>
+      <button class="btn sec" style="flex:1;" onclick="closePayModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Detailed Ledger Report -->
+<div class="modal-overlay" id="ledgerDetailModal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:15px;">
+      <div>
+        <h3 style="margin:0; color:var(--ink);">Ledger Report</h3>
+        <small id="detail_user_name" style="color:var(--mute); font-weight:600;">User Name</small>
+      </div>
+      <button onclick="closeDetailModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--mute);">✕</button>
+    </div>
+
+    <div class="ledger-table-wrap">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Debit (Paid)</th>
+            <th>Credit (Profit)</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody">
+          <!-- Rows will be injected here -->
+        </tbody>
+      </table>
+    </div>
+    
+    <button class="btn sec" style="width:100%; margin-top:20px;" onclick="closeDetailModal()">Close</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/menu.js"></script>
+<script>
+if(!me) window.location.href='index.html';
+if(me.role !== 'admin') window.location.href = 'my-dashboard.html';
+
+let allUsers = [];
+let userPayments = {}; 
+
+async function loadLedger() {
+  try {
+    const { data: usersData } = await supabaseClient.from('users').select('*').neq('role', 'admin').order('name');
+    
+    allUsers = (usersData || []).filter(u => 
+        u.role !== 'admin' && u.role !== 'Admin' && u.login_username !== 'admin' && u.name !== 'Administrator'
+    );
+
+    const saved = localStorage.getItem('adeel_ledger_payments');
+    if (saved) {
+      userPayments = JSON.parse(saved);
+    }
+
+    let ledgerHtml = '';
+    let grandTotalProfit = 0;
+    let grandTotalPaid = 0;
+
+    allUsers.forEach(u => {
+      const userSales = (D.sales || []).filter(s => s.userId === u.id || s.userId === u.login_username);
+      const totalSalesAmount = userSales.reduce((sum, s) => sum + s.total, 0);
+      
+      const profitEarned = Math.round(totalSalesAmount * 0.05); 
+      grandTotalProfit += profitEarned;
+
+      const payments = userPayments[u.id] || [];
+      const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+      grandTotalPaid += totalPaid;
+
+      const remaining = profitEarned - totalPaid;
+
+      // Amounts with comma format
+      const fmtProfit = profitEarned.toLocaleString('en-US');
+      const fmtPaid = totalPaid.toLocaleString('en-US');
+      const fmtRemaining = remaining.toLocaleString('en-US');
+
+      ledgerHtml += `
+        <div class="ledger-card" onclick="openUserLedger('${u.id}', '${esc(u.name)}')">
+          <div class="l-header">
+            <div>
+              <div class="l-title">${esc(u.name)}</div>
+              <div class="l-agent">@${esc(u.login_username)}</div>
+            </div>
+            <div style="color:var(--mute); font-size:20px;">➔</div>
+          </div>
+          
+          <div class="l-stats">
+            <div class="l-stat-box profit">
+              <small>Total Profit</small>
+              <b>${fmtProfit}</b>
+            </div>
+            <div class="l-stat-box paid">
+              <small>Paid</small>
+              <b>${fmtPaid}</b>
+            </div>
+            <div class="l-stat-box pending">
+              <small>Remaining</small>
+              <b>${fmtRemaining}</b>
+            </div>
+          </div>
+
+          <div class="l-footer" onclick="event.stopPropagation()">
+            <button class="pay-btn" onclick="openPayModal('${u.id}', '${esc(u.name)}')">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Pay Profit
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    let html = `
+      <div class="top"><h2>Users Ledger</h2></div>
+
+      <div class="grid" style="margin-bottom: 20px;">
+        <div class="stat"><small>Total Profit Generated</small><b style="color:var(--pri)">${grandTotalProfit.toLocaleString('en-US')}</b></div>
+        <div class="stat"><small>Total Paid to Users</small><b style="color:var(--ok)">${grandTotalPaid.toLocaleString('en-US')}</b></div>
+        <div class="stat"><small>Total Remaining</small><b style="color:var(--bad)">${(grandTotalProfit - grandTotalPaid).toLocaleString('en-US')}</b></div>
+      </div>
+
+      <h3 style="margin-bottom:15px; font-size:16px;">All Agents Accounts (${allUsers.length})</h3>
+      ${ledgerHtml || '<p style="text-align:center; color:var(--mute);">No users found.</p>'}
+    `;
+
+    renderApp('Users Ledger', html);
+
+  } catch (err) {
+    console.error(err);
+    renderApp('Users Ledger', '<p style="text-align:center; color:var(--bad);">Error loading data.</p>');
+  }
+}
+
+// --- DETAIL LEDGER LOGIC ---
+function openUserLedger(userId, userName) {
+  document.getElementById('detail_user_name').innerText = userName;
+
+  const userSales = (D.sales || []).filter(s => s.userId === userId);
+  const payments = userPayments[userId] || [];
+
+  let transactions = [];
+
+  userSales.forEach(s => {
+      let profit = Math.round(s.total * 0.05); 
+      transactions.push({
+          date: s.date,
+          desc: `Sale: ${s.cname || 'Customer'} (${s.pname || 'Mobile'})`,
+          debit: 0,
+          credit: profit
+      });
+  });
+
+  payments.forEach(p => {
+      transactions.push({
+          date: p.date,
+          desc: `Profit Paid by Admin`,
+          debit: p.amount,
+          credit: 0
+      });
+  });
+
+  transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  let balance = 0;
+  let rowsHtml = '';
+  
+  transactions.forEach(t => {
+      balance = balance + t.credit - t.debit;
+      
+      // Formating numbers with comma
+      let debitTxt = t.debit > 0 ? t.debit.toLocaleString('en-US') : '-';
+      let creditTxt = t.credit > 0 ? t.credit.toLocaleString('en-US') : '-';
+      let balanceTxt = balance.toLocaleString('en-US');
+
+      rowsHtml += `
+        <tr>
+          <td>${new Date(t.date).toLocaleDateString('en-GB')}</td>
+          <td>${esc(t.desc)}</td>
+          <td class="${t.debit > 0 ? 'text-red' : ''}">${debitTxt}</td>
+          <td class="${t.credit > 0 ? 'text-green' : ''}">${creditTxt}</td>
+          <td><b>${balanceTxt}</b></td>
+        </tr>
+      `;
+  });
+
+  if(transactions.length === 0) {
+      rowsHtml = `<tr><td colspan="5" style="text-align:center; color:var(--mute); padding:20px;">No transactions yet.</td></tr>`;
+  }
+
+  document.getElementById('ledgerTableBody').innerHTML = rowsHtml;
+  document.getElementById('ledgerDetailModal').classList.add('open');
+}
+
+function closeDetailModal() { document.getElementById('ledgerDetailModal').classList.remove('open'); }
+
+// --- PAYMENT ENTRY LOGIC ---
+function openPayModal(userId, userName) {
+  document.getElementById('pay_user_id').value = userId;
+  document.getElementById('pay_user_name').value = userName;
+  document.getElementById('pay_amount').value = '';
+  
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('pay_date').value = today;
+
+  document.getElementById('payModal').classList.add('open');
+}
+
+function closePayModal() { document.getElementById('payModal').classList.remove('open'); }
+
+function savePayment() {
+  const userId = document.getElementById('pay_user_id').value;
+  const amount = parseFloat(document.getElementById('pay_amount').value);
+  const date = document.getElementById('pay_date').value;
+
+  if(!amount || amount <= 0) return alert('Please enter a valid amount.');
+  if(!date) return alert('Please select a date.');
+
+  if(!userPayments[userId]) userPayments[userId] = [];
+  userPayments[userId].push({ amount: amount, date: date });
+
+  localStorage.setItem('adeel_ledger_payments', JSON.stringify(userPayments));
+
+  alert('Payment recorded successfully!');
+  closePayModal();
+  loadLedger(); 
+}
+
+loadLedger();
+</script>
+</body>
+</html>

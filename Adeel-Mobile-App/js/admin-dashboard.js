@@ -48,7 +48,6 @@ function switchDashTab(tabName) {
       if(btn.innerText.toLowerCase().includes(tabName.toLowerCase())) {
           btn.classList.add('active');
       }
-      // Fix for "AI Agents" (plural)
       if(tabName === 'ai' && btn.innerText.includes('AI Agents')) {
           btn.classList.add('active');
       }
@@ -139,7 +138,7 @@ async function loadDashboard(){
   // 5. Render HTML
   let html = `
   
-  <!-- NAYA: TOP SCROLLABLE TABS -->
+  <!-- TOP SCROLLABLE TABS -->
   <div class="top-tabs-wrap">
     <button class="top-tab active" onclick="switchDashTab('overview')">Overview</button>
     <button class="top-tab" onclick="switchDashTab('sale')">Sale</button>
@@ -148,9 +147,7 @@ async function loadDashboard(){
     <button class="top-tab" onclick="switchDashTab('ai')">AI Agents</button>
   </div>
 
-  <!-- ========================================== -->
   <!-- TAB 1: OVERVIEW -->
-  <!-- ========================================== -->
   <div id="sec-overview" class="dash-section active">
     <div class="shortcut-grid">
       <a href="purchase.html" class="shortcut-btn">
@@ -196,9 +193,7 @@ async function loadDashboard(){
     </div>
   </div>
 
-  <!-- ========================================== -->
   <!-- TAB 2: SALE -->
-  <!-- ========================================== -->
   <div id="sec-sale" class="dash-section">
     <div class="grid">
       <div class="stat"><small>Phones in stock</small><b>${D.products.reduce((a,p)=>a+p.stock,0)}</b></div>
@@ -226,9 +221,7 @@ async function loadDashboard(){
     </table></div>
   </div>
 
-  <!-- ========================================== -->
   <!-- TAB 3: USERS -->
-  <!-- ========================================== -->
   <div id="sec-users" class="dash-section">
     <div class="u-dash-tabs">
       <a href="users.html" class="u-dash-tab active">
@@ -256,9 +249,7 @@ async function loadDashboard(){
     </a>
   </div>
 
-  <!-- ========================================== -->
   <!-- TAB 4: VERIFICATION -->
-  <!-- ========================================== -->
   <div id="sec-verification" class="dash-section">
     <div class="ver-layout">
       <div class="dash-v-card pending-long" onclick="openVerificationListModal('Pending')">
@@ -284,9 +275,7 @@ async function loadDashboard(){
     </div>
   </div>
 
-  <!-- ========================================== -->
   <!-- TAB 5: AI AGENTS -->
-  <!-- ========================================== -->
   <div id="sec-ai" class="dash-section">
     <div class="card" style="text-align:center; padding:40px;">
       <div style="font-size:40px; margin-bottom:10px;">🤖</div>
@@ -330,12 +319,13 @@ async function loadDashboard(){
   </div>
   `;
 
-  // Footer Nav
+  // Footer Nav (UPDATED HERE)
   html += `
   <div class="bottom-nav">
-    <a href="new-sale.html" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-      Create Sale
+    <!-- Changed to Users Ledger -->
+    <a href="ledger.html" class="nav-item">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+      Users Ledger
     </a>
     <a href="verifications.html?tab=Submit" class="nav-item">
       <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
