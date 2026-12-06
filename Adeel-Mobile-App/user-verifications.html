@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Verifications - Adeel Mobile</title>
-<!-- YEH SCRIPT TAG MISSING THA, AB ADD KAR DIYA HAI -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="css/style.css">
 <style>
@@ -52,39 +51,54 @@ async function loadMyVerifications(){
   const listContainer = document.getElementById('verificationList');
 
   try {
-    // Check karein ke Supabase client mojood hai
     if (typeof supabaseClient === 'undefined' || !supabaseClient) {
       listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">Database connection failed. Please refresh.</div>`;
       return;
     }
 
-    // User ka username uthana (agar me.username na ho toh me.login_username use karein)
-    const agentName = me.username || me.login_username;
+    // Dono usernames check karein
+    const u1 = me.login_username;
+    const u2 = me.username;
+    
+    // Debugging ke liye screen par show karein (aap isko baad mein hata sakte hain)
+    console.log("Fetching for:", u1, u2);
 
-    if (!agentName) {
+    if (!u1 && !u2) {
       listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">User details not found. Please login again.</div>`;
       return;
     }
 
-    // Supabase se data fetch karna (sirf apni verifications)
-    const { data, error } = await supabaseClient
-      .from('verifications')
-      .select('*')
-      .eq('added_by', agentName)
-      .order('created_at', { ascending: false });
+    // Query lagayein dono names ke liye (OR condition)
+    let query = supabaseClient.from('verifications').select('*').order('created_at', { ascending: false });
+    
+    if (u1 && u2) {
+        query = query.or(`added_by.eq.${u1},added_by.eq.${u2}`);
+    } else if (u1) {
+        query = query.eq('added_by', u1);
+    } else {
+        query = query.eq('added_by', u2);
+    }
+
+    const { data, error } = await query;
 
     if (error) throw error;
 
     if (!data || data.length === 0) {
+      // Agar data nahi mila toh debug message show karein taake pata chale code kis naam se dhoond raha tha
       listContainer.innerHTML = `
         <div class="card" style="text-align:center; padding:40px;">
           <div style="font-size:40px; margin-bottom:10px;">📭</div>
           <p style="color:var(--mute);">Aapki koi verification abhi tak nahi aayi.</p>
+          <div style="margin-top:15px; font-size:11px; color:#94a3b8; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+            <b>Debug Info:</b><br>
+            Searching in database for username:<br>
+            1. ${u1 || 'N/A'}<br>
+            2. ${u2 || 'N/A'}
+          </div>
         </div>`;
       return;
     }
 
-    // Data show karna
     let listHtml = '';
     data.forEach(v => {
       let statusClass = 'pending';
