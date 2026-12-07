@@ -50,11 +50,20 @@ function renderApp(title, contentHTML) {
   
   const A = me.role === 'admin';
 
-  // --- CATEGORIZED ADMIN MENU ---
+  // --- CATEGORIZED ADMIN MENU (POS Section Updated) ---
   const navAdmin = [
     { id: 'dashboard', cat: 'Dashboard', icon: ICONS.dashboard, items: [ ['admin-dashboard.html', 'Overview', ICONS.dashboard] ] },
     { id: 'users', cat: 'Users', icon: ICONS.users, items: [ ['users.html', 'Users', ICONS.users], ['admin-verifications.html', 'Verifications', ICONS.verify], ['admin-customers.html', 'Customers', ICONS.customers], ['users.html', 'Performance', ICONS.performance], ['rules.html', 'Rules', ICONS.rules] ] },
-    { id: 'pos', cat: 'POS', icon: ICONS.pos, items: [ ['create-sale.html', 'Sale', ICONS.sale], ['purchase.html', 'Purchase', ICONS.purchase], ['in-stock.html', 'Stock', ICONS.stock], ['database.html', 'Product Updates', ICONS.database], ['credits-debits.html', 'Accounts', ICONS.credits], ['expenses.html', 'Expense', ICONS.expense], ['cash-in-hand.html', 'Cash in hand', ICONS.cash] ] },
+    { id: 'pos', cat: 'POS', icon: ICONS.pos, items: [ 
+        ['POS/purchase.html', 'Purchase', ICONS.purchase], 
+        ['POS/stock.html', 'Stock', ICONS.stock], 
+        ['POS/invoice.html', 'Create Invoice', ICONS.sale], 
+        ['POS/accounts.html', 'Accounts & Ledger', ICONS.credits], 
+        ['POS/expense.html', 'Expense', ICONS.expense], 
+        ['POS/profit-loss.html', 'Profit & Loss', ICONS.performance], 
+        ['POS/cash.html', 'Cash in Hand', ICONS.cash] 
+      ] 
+    },
     { id: 'ai', cat: 'AI Agents', icon: ICONS.ai, items: [ ['ai-agents.html', 'AI Agents', ICONS.ai] ] },
     { id: 'social', cat: 'Social Media', icon: ICONS.social, items: [ ['social-media.html', 'Content', ICONS.social] ] },
     { id: 'design', cat: 'Design', icon: ICONS.design, items: [ ['design-studio.html?tab=adminpanel', 'Admin Design', ICONS.dashboard], ['design-studio.html?tab=userdash', 'User Design', ICONS.users], ['design-studio.html?tab=website', 'Website Design', ICONS.website], ['design-studio.html?tab=themes', 'Theme', ICONS.rules] ] },
@@ -81,9 +90,7 @@ function renderApp(title, contentHTML) {
       const isOpen = openCategories[group.id];
       const isActiveGroup = group.items.some(item => page === item[0].split('?')[0]);
 
-      // Background Light Grey (#f8fafc) agar open hai
       const activeBg = isOpen ? '#f8fafc' : 'var(--card)';
-      // Border Black (var(--ink)) agar open hai, warna Light Grey (var(--line))
       const activeBorder = isOpen ? 'var(--ink)' : 'var(--line)';
       const activeText = isOpen || isActiveGroup ? '#2563eb' : 'var(--ink)';
 
@@ -166,8 +173,8 @@ function toggleCategory(id) {
   if (catDiv && btn && cardDiv) {
     if (openCategories[id]) {
       catDiv.style.display = 'block';
-      cardDiv.style.background = '#f8fafc'; // Light Grey
-      cardDiv.style.borderColor = 'var(--ink)'; // Black/Dark Grey border
+      cardDiv.style.background = '#f8fafc';
+      cardDiv.style.borderColor = 'var(--ink)';
       btn.querySelector('div').style.color = '#2563eb';
       btn.querySelector('div').style.fontWeight = '700';
       if (iconSpan) iconSpan.style.color = '#2563eb';

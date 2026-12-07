@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Purchase - Adeel Mobile POS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="css/pos-style.css">
+<style>
+  .imei-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; max-height: 150px; overflow-y: auto; padding-right: 5px;}
+  .imei-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 10px; border-radius: 8px; border: 1px solid var(--line); }
+  .imei-item span { font-family: monospace; font-size: 14px; font-weight: 600; }
+  .imei-item button { background: #fee2e2; color: #ef4444; border: none; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .scan-row { display: flex; gap: 8px; }
+  .scan-row input { flex: 1; }
+  .action-menu { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 10000; }
+  .action-menu.open { display: flex; }
+  .action-menu-content { background: #fff; border-radius: 12px; width: 250px; overflow: hidden; display: flex; flex-direction: column; }
+  .action-menu-btn { padding: 15px; border: none; background: #fff; font-size: 16px; font-weight: 600; cursor: pointer; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .action-menu-btn:last-child { border-bottom: none; }
+  .action-menu-btn.delete { color: #ef4444; }
+  .action-menu-btn:hover { background: var(--bg); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- Main Modal for Select Brand/Model -->
+<div id="customModal" class="custom-modal">
+  <div class="custom-modal-content">
+    <div class="custom-modal-header">
+      <h2 id="customModalTitle" style="margin:0; font-size:18px;">Select</h2>
+      <button class="custom-modal-close" onclick="closeCustomModal()">×</button>
+    </div>
+    <div class="custom-modal-body" id="customModalBody"></div>
+  </div>
+</div>
+
+<!-- Payment Account Modal -->
+<div id="accountModal" class="custom-modal">
+  <div class="custom-modal-content">
+    <div class="custom-modal-header">
+      <h2 style="margin:0; font-size:18px;">Select Account</h2>
+      <button class="custom-modal-close" onclick="closeAccountModal()">×</button>
+    </div>
+    <div class="custom-modal-body" id="accountModalBody"></div>
+  </div>
+</div>
+
+<!-- Action Menu (Edit/Delete) -->
+<div id="actionMenu" class="action-menu">
+  <div class="action-menu-content">
+    <button class="action-menu-btn" onclick="editPurchase()">✏️ Edit Purchase</button>
+    <button class="action-menu-btn delete" onclick="deletePurchase()">🗑️ Delete Purchase</button>
+    <button class="action-menu-btn" onclick="closeActionMenu()">❌ Cancel</button>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/menu.js"></script>
+<script src="js/pos-app.js"></script>
+<script src="js/purchase.js"></script>
+</body>
+</html>

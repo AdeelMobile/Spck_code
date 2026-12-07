@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock - Adeel Mobile POS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="css/pos-style.css">
+<style>
+  .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 15px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- Brand Select Modal -->
+<div id="brandModal" class="custom-modal">
+  <div class="custom-modal-content">
+    <div class="custom-modal-header">
+      <h2 style="margin:0; font-size:18px;">Select Brand</h2>
+      <button class="custom-modal-close" onclick="closeBrandModal()">×</button>
+    </div>
+    <div class="custom-modal-body" id="brandModalBody"></div>
+  </div>
+</div>
+
+<!-- Aging Select Modal -->
+<div id="agingModal" class="custom-modal">
+  <div class="custom-modal-content">
+    <div class="custom-modal-header">
+      <h2 style="margin:0; font-size:18px;">Select Aging</h2>
+      <button class="custom-modal-close" onclick="closeAgingModal()">×</button>
+    </div>
+    <div class="custom-modal-body" id="agingModalBody"></div>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/menu.js"></script>
+<script src="js/pos-app.js"></script>
+<script src="js/stock.js"></script>
+</body>
+</html>
