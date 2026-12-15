@@ -1,24 +1,29 @@
 // ==========================================
-// 1. CORE SETUP & SECTION LOADER
+// 1. CORE SETUP & SECTION LOADER (FAST VERSION)
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
   loadSections().then(() => {
     initBannerSlider();
-    setTimeout(loadProductsFromSupabase, 1500); // Yeh products.js mein hai
+    // 1500ms wait khatam! Products foran load honge
+    loadProductsFromSupabase();
   });
 });
 
+// Sections ko EK SATH (parallel) load karna = 3x tez
 async function loadSections() {
   const sections = ['header', 'banner', 'filters', 'products', 'features', 'about', 'reviews', 'footer'];
-  for (let sec of sections) {
+  
+  await Promise.all(sections.map(async (sec) => {
     try {
       const response = await fetch(`sections/${sec}.html`);
       const html = await response.text();
       const el = document.getElementById(`sec-${sec}`);
       if (el) el.innerHTML = html;
-    } catch (error) { console.log(`Error loading ${sec}:`, error); }
-  }
+    } catch (error) { 
+      console.log(`Error loading ${sec}:`, error); 
+    }
+  }));
 }
 
 function initBannerSlider() {

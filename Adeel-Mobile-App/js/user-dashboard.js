@@ -1,5 +1,9 @@
 if (!me) window.location.href = 'index.html';
 
+// --- USER KA WHATSAPP NUMBER SET KARNA (HELP KE LIYE) ---
+// User create karte waqt 'contact' mein number save hota hai
+window.userWhatsappNumber = me.phone || me.contact || '';
+
 // --- SHARE LINK FUNCTION ---
 function shareStoreLink() {
   let path = window.location.pathname;
@@ -142,7 +146,7 @@ async function loadDashboard() {
   }
   
   // --- SHOP NAME ANIMATION LOGIC ---
-  const shopDisplayName = me.shop_name || me.name || 'Adeel Mobile';
+  const shopDisplayName = me.shop_name || me.biz || me.name || 'Adeel Mobile';
   
   let html = `
   <div class="main-content">

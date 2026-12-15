@@ -59,14 +59,18 @@ async function doLogin(){
         userRole = 'admin';
     }
 
+    // Shop Name ko save karna (biz aur shopName dono mein)
+    const shopName = dbUser.name || dbUser.shop_name || 'User';
+
     const loggedInUser = {
       id: dbUser.id,
-      name: dbUser.name || 'User',
+      name: shopName,
+      shopName: shopName, // Dashboard ke liye alag se bhi save kiya
       username: dbUser.login_username,
       role: userRole, 
       active: true,
       phone: dbUser.contact || '',
-      biz: '',
+      biz: shopName,      // Pehle '' tha, ab Shop Name aayega
       addr: dbUser.address || '',
       target: dbUser.sale_target || 0,
       wallet: 0,
@@ -74,6 +78,7 @@ async function doLogin(){
     };
 
     localStorage.setItem('am_user', JSON.stringify(loggedInUser));
+    localStorage.setItem('am_shop_name', shopName); // Direct shop name bhi save kar diya
     window.me = loggedInUser; 
     
     if (userRole === 'admin') {

@@ -15,96 +15,120 @@
     font-weight: 700; font-size: 14px; cursor: pointer; color: var(--mute);
     transition: 0.2s;
   }
-  .c-tab.active { background: var(--pri); color: white; border-color: var(--pri); box-shadow: 0 2px 5px rgba(37, 99, 235, 0.2); }
+  .c-tab.active { background: var(--pri); color: white; border-color: var(--pri); }
 
-  /* Custom Customer Card Styling (For All Customers Tab) */
-  .customer-card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-    display: flex; flex-direction: column; gap: 10px;
-    cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  .search-bar {
+    width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); margin-bottom: 12px; font-size: 14px; outline: none;
+    box-sizing: border-box;
   }
-  .c-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed var(--line); padding-bottom: 10px; }
-  .c-title { font-size: 15px; font-weight: 700; color: var(--ink); }
-  .c-date { font-size: 11px; color: var(--mute); margin-top: 2px; }
-  
-  .c-status { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-  .c-status.pending { background: #fef3c7; color: #92400e; }
-  .c-status.approved { background: #d1fae5; color: #065f46; }
-  .c-status.rejected { background: #fee2e2; color: #991b1b; }
-  .c-status.not-verified { background: #f1f5f9; color: #475569; }
-  
-  .c-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .c-info-item { display: flex; flex-direction: column; }
-  .c-label { font-size: 10px; color: var(--mute); font-weight: 600; text-transform: uppercase; margin-bottom: 2px; }
-  .c-value { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .search-bar:focus { border-color: var(--pri); }
 
-  .c-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .c-plan-days { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; background: #f8fafc; border: 1px solid var(--line); }
-  .c-plan-days.active { color: #059669; border-color: #a7f3d0; background: #ecfdf5; }
-  .c-plan-days.expired { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-  
-  .c-wa-btn {
-    background: #25D366; color: white; text-decoration: none; padding: 8px 12px; border-radius: 8px;
-    font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; transition: 0.2s;
+  /* Filter Bar & Drawer */
+  .filter-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .filter-open-btn {
+    background: var(--pri); color: #fff; border: none; padding: 8px 14px;
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
   }
-  .c-wa-btn:active { transform: scale(0.95); background: #1da851; }
+  .active-filters-info { font-size: 12px; color: var(--mute); }
 
-  /* REPEAT CUSTOMER CARD STYLING */
-  .repeat-card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
-    cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  .filter-drawer-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 9998;
+    display: none;
+  }
+  .filter-drawer-overlay.open { display: block; }
+  .filter-drawer {
+    position: fixed; top: 0; right: -320px; width: 300px; height: 100%;
+    background: #fff; z-index: 9999; transition: right 0.3s ease;
+    box-shadow: -4px 0 15px rgba(0,0,0,0.1); padding: 20px; overflow-y: auto;
+    box-sizing: border-box;
+  }
+  .filter-drawer.open { right: 0; }
+  .filter-drawer h3 { margin-top: 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; color: var(--pri); }
+  .filter-group { margin-bottom: 15px; }
+  .filter-group label { display: block; font-size: 12px; font-weight: 700; color: var(--mute); margin-bottom: 5px; }
+  .filter-group select, .filter-group input {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line);
+    font-size: 13px; background: var(--bg); outline: none; box-sizing: border-box;
+  }
+  .filter-drawer-btns { display: flex; gap: 10px; margin-top: 20px; }
+
+  /* Table Styling */
+  .table-wrap {
+    overflow-x: auto; background: #fff; border-radius: 12px; border: 1px solid var(--line);
     box-shadow: 0 2px 5px rgba(0,0,0,0.02);
   }
-  .rc-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .rc-name { font-weight: 700; font-size: 14px; color: var(--ink); }
-  .rc-phone { font-size: 12px; color: var(--mute); }
-  .rc-date { font-size: 10px; color: #94a3b8; }
-  .rc-agent { font-size: 10px; color: #d97706; font-weight: 700; }
-  
-  .rc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-  .rc-timer {
-    font-size: 12px; font-weight: 700; color: #059669; background: #ecfdf5;
-    padding: 4px 8px; border-radius: 6px; border: 1px solid #a7f3d0; font-family: monospace;
+  .cust-table {
+    width: 100%; border-collapse: collapse; font-size: 12px; min-width: 900px;
   }
-  .rc-timer.expired { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
-  
-  .rc-wa-btn {
-    background: #25D366; color: white; text-decoration: none; padding: 6px 10px;
-    border-radius: 6px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px;
+  .cust-table th {
+    background: var(--pri); color: #fff; padding: 10px 8px; text-align: left;
+    font-weight: 600; position: sticky; top: 0; z-index: 1;
   }
-  .rc-wa-btn:active { transform: scale(0.95); }
+  .cust-table td {
+    padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle;
+  }
+  .cust-table tr:nth-child(even) { background: #f8fafc; }
+  .cust-table tr:hover { background: #eff6ff; }
+  
+  .status-badge {
+    padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    display: inline-block;
+  }
+  .status-badge.green { background: #d1fae5; color: #065f46; }
+  .status-badge.red { background: #fee2e2; color: #991b1b; }
+  .status-badge.gray { background: #f1f5f9; color: #475569; }
 
-  /* Modal Styling */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px);
-    display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+  .wa-table-btn {
+    background: #25D366; color: white; text-decoration: none; padding: 6px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
   }
-  .modal-overlay.open { display: flex; }
-  .modal-content {
-    background: #fff; border-radius: 20px; width: 100%; max-width: 400px;
-    max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease-out; padding: 20px;
-  }
-  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-  
-  .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .detail-row:last-child { border-bottom: none; }
-  .detail-label { color: var(--mute); font-weight: 500; }
-  .detail-value { font-weight: 700; color: var(--ink); text-align: right; }
+  .wa-table-btn:active { transform: scale(0.95); }
 </style>
 </head>
 <body>
 <div id="root"></div>
 
-<!-- Modal for Viewing Details -->
-<div class="modal-overlay" id="infoModal">
-  <div class="modal-content">
-    <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:15px;">
-      <h3 id="modalTitle" style="margin:0; color:var(--pri);">Customer Details</h3>
-      <button class="modal-close" onclick="closeModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--mute);">✕</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
+<!-- Filter Drawer -->
+<div class="filter-drawer-overlay" id="filterOverlay" onclick="closeFilterDrawer()"></div>
+<div class="filter-drawer" id="filterDrawer">
+  <h3>Filters</h3>
+  
+  <div class="filter-group">
+    <label>User / Agent</label>
+    <select id="f_agent" onchange="applyFilters()"><option value="all">All Users</option></select>
+  </div>
+  
+  <div class="filter-group">
+    <label>Brand</label>
+    <select id="f_brand" onchange="applyFilters()"><option value="all">All Brands</option></select>
+  </div>
+  
+  <div class="filter-group">
+    <label>Model</label>
+    <select id="f_model" onchange="applyFilters()"><option value="all">All Models</option></select>
+  </div>
+  
+  <div class="filter-group">
+    <label>Product Amount (Max Rs)</label>
+    <input type="number" id="f_maxAmount" placeholder="e.g. 50000" oninput="applyFilters()">
+  </div>
+  
+  <div class="filter-group">
+    <label>Installment Plan</label>
+    <select id="f_plan" onchange="applyFilters()">
+      <option value="all">All Plans</option>
+      <option value="3">3 Months</option>
+      <option value="6">6 Months</option>
+      <option value="9">9 Months</option>
+      <option value="none">No Plan</option>
+    </select>
+  </div>
+  
+  <div class="filter-drawer-btns">
+    <button class="btn" style="flex:1;" onclick="applyFilters(); closeFilterDrawer();">Apply</button>
+    <button class="btn sec" style="flex:1;" onclick="resetFilters()">Reset</button>
   </div>
 </div>
 
@@ -112,16 +136,19 @@
 <script src="js/menu.js"></script>
 <script>
 if(!me) window.location.href='index.html';
-// Ensure only admin can access
 if(me.role !== 'admin') window.location.href='user-dashboard.html';
 
 let globalCustomers = []; 
-let repeatCustomers = [];
 let currentView = 'all'; 
-let pressTimer;
-let timerInterval;
+let searchQuery = '';
+let activeFilters = {
+  agent: 'all',
+  brand: 'all',
+  model: 'all',
+  maxAmount: '',
+  plan: 'all'
+};
 
-// Helper: Clean Phone Number
 function cleanPhoneNumber(phone) {
     if (!phone) return '';
     let p = phone.replace(/\D/g, ''); 
@@ -130,15 +157,27 @@ function cleanPhoneNumber(phone) {
     return p;
 }
 
-// Helper: Calculate End Date
 function getEndDate(plan, date) {
     if (!plan || plan === 'N/A' || !date) return null;
-    const monthsMatch = plan.match(/\d+/);
+    const monthsMatch = String(plan).match(/\d+/);
     if (!monthsMatch) return null;
     const months = parseInt(monthsMatch[0]);
     const d = new Date(date);
     d.setMonth(d.getMonth() + months);
     return d;
+}
+
+function getDaysStatus(plan, date) {
+    const endDate = getEndDate(plan, date);
+    if (!endDate) return { text: 'No Plan', color: 'gray' };
+    const diff = endDate - new Date();
+    if (diff > 0) {
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+        return { text: `${days} Days Left`, color: 'green' };
+    } else {
+        const days = Math.floor(Math.abs(diff) / (1000 * 60 * 60 * 24));
+        return { text: `${days} Days Ago`, color: 'red' };
+    }
 }
 
 async function loadAdminCustomers(){
@@ -154,70 +193,67 @@ async function loadAdminCustomers(){
   html += `<div id="customerList"><p style="text-align:center; color:var(--mute);">Loading...</p></div>`;
   renderApp('Customers', html);
 
-  const listContainer = document.getElementById('customerList');
-
   try {
     let combinedCustomers = [];
 
-    // 1. Get ALL Sales (Admin sees everything)
     const allSales = (D.sales || []);
     allSales.forEach(s => {
-        // Find agent name
         const agent = (D.users || []).find(u => u.id === s.userId || u.username === s.userId || u.login_username === s.userId);
-        const agentName = agent ? agent.name : 'Unknown';
+        
+        // Try to find brand/model from product name if stored
+        let brand = s.brand || '';
+        let model = s.model || '';
+        if(!brand && s.product && D.variants) {
+           const v = D.variants.find(vr => vr.variant === s.product);
+           if(v) {
+              model = v.model || '';
+              const md = D.models ? D.models.find(m => m.id === v.model_id) : null;
+              if(md) {
+                 model = md.model;
+                 const br = D.brands ? D.brands.find(b => b.id === md.brand_id) : null;
+                 if(br) brand = br.brand;
+              }
+           }
+        }
 
         combinedCustomers.push({
             name: s.cname, 
             phone: s.cphone, 
             clean_phone: cleanPhoneNumber(s.cphone), 
             product: s.product || 'Mobile', 
+            brand: brand,
+            model: model,
             date: s.date, 
             plan: s.plan, 
             total: s.total,
             advance: s.advance || s.dp || s.downPayment || 0, 
+            profit: s.profit || 0,
             status: 'Not Verified', 
             type: 'sale', 
-            agentName: agentName,
-            cnic: 'N/A', 
-            loan_taken: 'N/A', 
-            front_img: '', 
-            back_img: ''
+            agentName: agent ? agent.name : 'Unknown',
+            cnic: 'N/A', loan_taken: 'N/A', front_img: '', back_img: ''
         });
     });
 
-    // 2. Get ALL Verifications
     if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-        const { data: allVers, error } = await supabaseClient.from('verifications').select('*');
-        
-        if (!error && allVers) {
+        const { data: allVers } = await supabaseClient.from('verifications').select('*');
+        if (allVers) {
             allVers.forEach(v => {
                 const cleanVPhone = cleanPhoneNumber(v.phone);
-                const existingSaleIndex = combinedCustomers.findIndex(c => c.clean_phone === cleanVPhone);
-                
-                if (existingSaleIndex !== -1) {
-                    combinedCustomers[existingSaleIndex].status = v.status;
-                    if(v.product && combinedCustomers[existingSaleIndex].product === 'Mobile') combinedCustomers[existingSaleIndex].product = v.product;
-                    combinedCustomers[existingSaleIndex].front_img = v.front_img || '';
-                    combinedCustomers[existingSaleIndex].back_img = v.back_img || '';
-                    combinedCustomers[existingSaleIndex].cnic = v.cnic || 'N/A';
-                    combinedCustomers[existingSaleIndex].loan_taken = v.loan_taken || 'N/A';
+                const idx = combinedCustomers.findIndex(c => c.clean_phone === cleanVPhone);
+                if (idx !== -1) {
+                    combinedCustomers[idx].status = v.status;
+                    if(v.product && combinedCustomers[idx].product === 'Mobile') combinedCustomers[idx].product = v.product;
+                    combinedCustomers[idx].front_img = v.front_img || '';
+                    combinedCustomers[idx].cnic = v.cnic || 'N/A';
+                    combinedCustomers[idx].loan_taken = v.loan_taken || 'N/A';
                 } else {
                     combinedCustomers.push({
-                        name: v.name, 
-                        phone: v.phone, 
-                        clean_phone: cleanVPhone,
-                        product: v.product || 'Mobile', 
-                        date: v.created_at, 
-                        plan: 'N/A',
-                        total: 0, 
-                        advance: 0,
-                        status: v.status, 
-                        type: 'verification', 
-                        agentName: v.added_by || 'Unknown',
-                        cnic: v.cnic || 'N/A',
-                        loan_taken: v.loan_taken || 'N/A', 
-                        front_img: v.front_img || '', 
-                        back_img: v.back_img || ''
+                        name: v.name, phone: v.phone, clean_phone: cleanVPhone,
+                        product: v.product || 'Mobile', brand: '', model: '',
+                        date: v.created_at, plan: 'N/A', total: 0, advance: 0, profit: 0,
+                        status: v.status, type: 'verification', agentName: v.added_by || 'Unknown',
+                        cnic: v.cnic || 'N/A', loan_taken: v.loan_taken || 'N/A', front_img: v.front_img || '', back_img: v.back_img || ''
                     });
                 }
             });
@@ -225,232 +261,180 @@ async function loadAdminCustomers(){
     }
 
     combinedCustomers.sort((a, b) => new Date(b.date) - new Date(a.date));
-    globalCustomers = combinedCustomers; 
-
-    // 3. Setup Repeat Customers (Filter only Sales for timers)
-    repeatCustomers = globalCustomers.filter(c => c.type === 'sale');
+    globalCustomers = combinedCustomers;
     
-    repeatCustomers.sort((a, b) => {
-        const dateA = getEndDate(a.plan, a.date);
-        const dateB = getEndDate(b.plan, b.date);
-        const timeA = dateA ? dateA.getTime() : Infinity;
-        const timeB = dateB ? dateB.getTime() : Infinity;
-        return timeA - timeB; 
-    });
-
-    renderView(); 
+    populateFilterOptions();
+    renderView();
 
   } catch (err) {
-    console.error("Customer Fetch Error:", err);
-    if (listContainer) {
-      listContainer.innerHTML = `<div class="card" style="text-align:center; padding:20px; color:var(--bad);">Data load error: ${err.message}</div>`;
-    }
+    console.error(err);
+    document.getElementById('customerList').innerHTML = `<div class="card" style="text-align:center; color:var(--bad);">Error: ${err.message}</div>`;
   }
+}
+
+function populateFilterOptions() {
+  // Agent options
+  const agentSet = new Set(globalCustomers.map(c => c.agentName).filter(Boolean));
+  const fAgent = document.getElementById('f_agent');
+  if(fAgent) {
+    fAgent.innerHTML = '<option value="all">All Users</option>' + 
+      Array.from(agentSet).map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+  }
+
+  // Brand options
+  const brandSet = new Set(globalCustomers.map(c => c.brand).filter(Boolean));
+  const fBrand = document.getElementById('f_brand');
+  if(fBrand) {
+    fBrand.innerHTML = '<option value="all">All Brands</option>' + 
+      Array.from(brandSet).map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+  }
+
+  // Model options
+  const modelSet = new Set(globalCustomers.map(c => c.model).filter(Boolean));
+  const fModel = document.getElementById('f_model');
+  if(fModel) {
+    fModel.innerHTML = '<option value="all">All Models</option>' + 
+      Array.from(modelSet).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  }
+}
+
+function applyFilters() {
+  activeFilters.agent = document.getElementById('f_agent').value;
+  activeFilters.brand = document.getElementById('f_brand').value;
+  activeFilters.model = document.getElementById('f_model').value;
+  activeFilters.maxAmount = document.getElementById('f_maxAmount').value;
+  activeFilters.plan = document.getElementById('f_plan').value;
+  renderView();
+}
+
+function resetFilters() {
+  document.getElementById('f_agent').value = 'all';
+  document.getElementById('f_brand').value = 'all';
+  document.getElementById('f_model').value = 'all';
+  document.getElementById('f_maxAmount').value = '';
+  document.getElementById('f_plan').value = 'all';
+  applyFilters();
+  closeFilterDrawer();
+}
+
+function openFilterDrawer() {
+  document.getElementById('filterDrawer').classList.add('open');
+  document.getElementById('filterOverlay').classList.add('open');
+}
+function closeFilterDrawer() {
+  document.getElementById('filterDrawer').classList.remove('open');
+  document.getElementById('filterOverlay').classList.remove('open');
 }
 
 function switchView(view) {
-    currentView = view;
-    if(timerInterval) clearInterval(timerInterval);
-    
-    document.querySelectorAll('.c-tab').forEach((tab, index) => {
-        if((view === 'all' && index === 0) || (view === 'repeat' && index === 1)) tab.classList.add('active');
-        else tab.classList.remove('active');
-    });
-    renderView();
+  currentView = view;
+  document.querySelectorAll('.c-tab').forEach((tab, index) => {
+    if((view === 'all' && index === 0) || (view === 'repeat' && index === 1)) tab.classList.add('active');
+    else tab.classList.remove('active');
+  });
+  renderView();
 }
 
 function renderView() {
-    const listContainer = document.getElementById('customerList');
-    if(!listContainer) return;
+  const listContainer = document.getElementById('customerList');
+  if(!listContainer) return;
 
-    if(currentView === 'all') {
-        renderCards(listContainer, globalCustomers);
-    } else {
-        renderRepeatList(listContainer, repeatCustomers);
-        startTimer();
-    }
-}
+  let baseList = currentView === 'repeat' 
+    ? globalCustomers.filter(c => c.type === 'sale')
+    : [...globalCustomers];
 
-// --- RENDER CARDS (All Customers) ---
-function renderCards(container, dataArray) {
-    if (dataArray.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center; padding:40px;"><p style="color:var(--mute);">No customers found.</p></div>`;
-        return;
-    }
-
-    let cardsHtml = '';
-    dataArray.forEach((cust, index) => {
-        let statusClass = 'not-verified';
-        if (cust.status === 'Pending') statusClass = 'pending';
-        else if (cust.status === 'Approved') statusClass = 'approved';
-        else if (cust.status === 'Rejected') statusClass = 'rejected';
-
-        const endDate = getEndDate(cust.plan, cust.date);
-        let daysText = 'No Plan';
-        let daysColor = 'var(--mute)';
-        if (endDate) {
-            const diff = endDate - new Date();
-            if (diff > 0) {
-                const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-                daysText = `${days} Days Left`;
-                daysColor = '#059669';
-            } else {
-                daysText = 'Expired';
-                daysColor = '#dc2626';
-            }
-        }
-
-        let daysHtml = `<div class="c-plan-days" style="color:${daysColor}; border-color:${daysColor}33; background:${daysColor}11;">⏳ ${daysText}</div>`;
-        const dateStr = new Date(cust.date).toLocaleDateString('en-GB');
-
-        cardsHtml += `
-          <div class="customer-card" onmousedown="startPress('${cust.phone}')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPress('${cust.phone}')" ontouchend="cancelPress()" ontouchcancel="cancelPress()">
-            <div class="c-header">
-              <div>
-                <div class="c-title">${esc(cust.name || 'Unknown')}</div>
-                <div class="c-date">Date: ${dateStr}</div>
-                <div style="font-size:11px; color:#d97706; font-weight:700; margin-top:2px;">Agent: ${esc(cust.agentName)}</div>
-              </div>
-              <div class="c-status ${statusClass}">${cust.status}</div>
-            </div>
-            <div class="c-body">
-              <div class="c-info-item"><span class="c-label">Phone</span><span class="c-value">${esc(cust.phone || 'N/A')}</span></div>
-              <div class="c-info-item"><span class="c-label">Product</span><span class="c-value">${esc(cust.product)}</span></div>
-              <div class="c-info-item"><span class="c-label">Plan</span><span class="c-value">${esc(cust.plan)}</span></div>
-              <div class="c-info-item"><span class="c-label">Total Amount</span><span class="c-value">${cust.total > 0 ? rs(cust.total) : 'N/A'}</span></div>
-            </div>
-            <div class="c-footer">
-              ${daysHtml}
-            </div>
-          </div>
-        `;
-    });
-    container.innerHTML = cardsHtml;
-}
-
-// --- RENDER REPEAT LIST (Compact Cards with Timer) ---
-function renderRepeatList(container, dataArray) {
-    if (dataArray.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center; padding:40px;"><p style="color:var(--mute);">Koi sale record nahi mila.</p></div>`;
-        return;
-    }
-
-    let html = '';
-    dataArray.forEach(cust => {
-        const endDate = getEndDate(cust.plan, cust.date);
-        const endDateStr = endDate ? endDate.toISOString() : '';
-        
-        const waMsg = encodeURIComponent(`Assalam o Alaikum ${cust.name}, Adeel Mobile se.`);
-        const waPhone = (cust.phone || '').replace(/\D/g, '');
-        const waLink = `https://wa.me/${waPhone}?text=${waMsg}`;
-
-        html += `
-          <div class="repeat-card" onmousedown="startPress('${cust.phone}')" onmouseup="cancelPress()" onmouseleave="cancelPress()" ontouchstart="startPress('${cust.phone}')" ontouchend="cancelPress()" ontouchcancel="cancelPress()">
-            <div class="rc-left">
-              <div class="rc-name">${esc(cust.name || 'Unknown')}</div>
-              <div class="rc-phone">${esc(cust.phone || 'N/A')}</div>
-              <div class="rc-date">Sale: ${new Date(cust.date).toLocaleDateString('en-GB')}</div>
-              <div class="rc-agent">Agent: ${esc(cust.agentName)}</div>
-            </div>
-            <div class="rc-right">
-              <div class="rc-timer" data-enddate="${endDateStr}">Calculating...</div>
-              <a href="${waLink}" target="_blank" class="rc-wa-btn" onclick="event.stopPropagation()">
-                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                WA
-              </a>
-            </div>
-          </div>
-        `;
-    });
-    container.innerHTML = html;
-}
-
-// --- TIMER LOGIC ---
-function startTimer() {
-    if (timerInterval) clearInterval(timerInterval);
-    
-    function updateTimers() {
-        document.querySelectorAll('.rc-timer').forEach(el => {
-            const endDateStr = el.getAttribute('data-enddate');
-            if (!endDateStr || endDateStr === 'null' || endDateStr === 'undefined') {
-                el.innerText = 'No Plan';
-                el.className = 'rc-timer';
-                return;
-            }
-            const endDate = new Date(endDateStr);
-            const now = new Date();
-            const diff = endDate - now;
-            
-            if (diff <= 0) {
-                el.innerText = 'Expired';
-                el.className = 'rc-timer expired';
-            } else {
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const minutes = Math.floor((diff / 1000 / 60) % 60);
-                const seconds = Math.floor((diff / 1000) % 60);
-                el.innerText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-                el.className = 'rc-timer';
-            }
-        });
-    }
-    
-    updateTimers();
-    timerInterval = setInterval(updateTimers, 1000);
-}
-
-// --- LONG PRESS LOGIC ---
-function startPress(phone) {
-  pressTimer = setTimeout(() => {
-    const cust = globalCustomers.find(c => c.phone === phone);
-    if(cust) showCustomerDetails(cust);
-  }, 600); 
-}
-function cancelPress() { clearTimeout(pressTimer); }
-
-// --- SHOW DETAILS MODAL ---
-function showCustomerDetails(cust) {
-  if(!cust) return;
-
-  let loanColor = cust.loan_taken === 'Yes' ? '#dc2626' : '#059669';
-  let advance = cust.advance || cust.dp || cust.downPayment || 'N/A';
-  if (advance !== 'N/A' && typeof advance === 'number') advance = rs(advance);
-
-  // Image Handling (Product Image or ID Card)
-  let imgHtml = '';
-  let pImg = '';
-  
-  if (typeof D !== 'undefined' && D.variants && cust.product) {
-      const variant = D.variants.find(v => v.variant === cust.product || (v.model && v.model === cust.product));
-      if (variant && variant.image_link) {
-          pImg = variant.image_link;
-      }
+  // Apply Search
+  if(searchQuery) {
+    const q = searchQuery.toLowerCase();
+    baseList = baseList.filter(c => 
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.phone || '').toLowerCase().includes(q) ||
+      (c.product || '').toLowerCase().includes(q) ||
+      (c.agentName || '').toLowerCase().includes(q)
+    );
   }
-  
-  if (pImg) {
-      imgHtml = `<div style="margin-top:10px; text-align:center;"><img src="${pImg}" style="max-height:120px; border-radius:8px; border:1px solid var(--line);"><div style="font-size:10px;color:gray;">Product Image</div></div>`;
-  } else if (cust.front_img) {
-      imgHtml = `<div style="margin-top:10px; text-align:center;"><img src="${cust.front_img}" style="max-height:120px; border-radius:8px; border:1px solid var(--line);"><div style="font-size:10px;color:gray;">ID Card (Front)</div></div>`;
+
+  // Apply Filters
+  if(activeFilters.agent !== 'all') baseList = baseList.filter(c => c.agentName === activeFilters.agent);
+  if(activeFilters.brand !== 'all') baseList = baseList.filter(c => c.brand === activeFilters.brand);
+  if(activeFilters.model !== 'all') baseList = baseList.filter(c => c.model === activeFilters.model);
+  if(activeFilters.maxAmount) baseList = baseList.filter(c => (c.total || 0) <= +activeFilters.maxAmount);
+  if(activeFilters.plan !== 'all') {
+    if(activeFilters.plan === 'none') baseList = baseList.filter(c => !c.plan || c.plan === 'N/A');
+    else baseList = baseList.filter(c => String(c.plan).includes(activeFilters.plan));
+  }
+
+  renderTable(listContainer, baseList);
+}
+
+function renderTable(container, dataArray) {
+  if (dataArray.length === 0) {
+    container.innerHTML = `<div class="card" style="text-align:center; padding:40px;"><p style="color:var(--mute);">No customers found.</p></div>`;
+    return;
   }
 
   let html = `
-    <div class="detail-row"><span class="detail-label">Agent Name</span><span class="detail-value" style="color:var(--pri);">${esc(cust.agentName)}</span></div>
-    <div class="detail-row"><span class="detail-label">Customer Name</span><span class="detail-value">${esc(cust.name)}</span></div>
-    <div class="detail-row"><span class="detail-label">Contact</span><span class="detail-value">${esc(cust.phone)}</span></div>
-    <div class="detail-row"><span class="detail-label">Product</span><span class="detail-value">${esc(cust.product)}</span></div>
-    ${imgHtml}
-    <div class="detail-row" style="margin-top:10px;"><span class="detail-label">Advance</span><span class="detail-value">${advance}</span></div>
-    <div class="detail-row"><span class="detail-label">Plan</span><span class="detail-value">${esc(cust.plan)}</span></div>
-    <div class="detail-row"><span class="detail-label">Loan</span><span class="detail-value" style="color:${loanColor};">${esc(cust.loan_taken)}</span></div>
-    <button class="btn" style="width:100%; margin-top:20px;" onclick="closeModal()">Close</button>
+  <div style="margin-bottom: 10px;">
+    <input type="text" class="search-bar" placeholder="🔍 Search by name, phone, product, agent..." oninput="searchQuery=this.value; renderView()" value="${esc(searchQuery)}">
+  </div>
+  
+  <div class="filter-top-bar">
+    <button class="filter-open-btn" onclick="openFilterDrawer()">☰ Filters</button>
+    <span class="active-filters-info">Showing ${dataArray.length} results</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="cust-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Contact</th>
+          <th>Date</th>
+          <th>Product</th>
+          <th>Plan</th>
+          <th>Advance</th>
+          <th>Profit</th>
+          <th>Status / Days</th>
+          <th>WhatsApp</th>
+        </tr>
+      </thead>
+      <tbody>
   `;
 
-  document.getElementById('modalBody').innerHTML = html;
-  document.getElementById('infoModal').classList.add('open');
-}
+  dataArray.forEach(cust => {
+      const dateStr = cust.date ? new Date(cust.date).toLocaleDateString('en-GB') : 'N/A';
+      const daysInfo = getDaysStatus(cust.plan, cust.date);
+      const advance = cust.advance ? rs(cust.advance) : 'Rs 0';
+      const profit = cust.profit ? rs(cust.profit) : 'Rs 0';
 
-function closeModal() {
-  document.getElementById('infoModal').classList.remove('open');
+      let waLink = '#';
+      if(cust.phone) {
+          let waPhone = cust.phone.replace(/\D/g, '');
+          if(waPhone.startsWith('0')) waPhone = '92' + waPhone.substring(1);
+          else if(waPhone.startsWith('3')) waPhone = '92' + waPhone;
+          const agentUsername = (D.users || []).find(u => u.name === cust.agentName)?.login_username || 'guest';
+          const refLink = `${window.location.origin}${window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'))}/website.html?user=${agentUsername}`;
+          const msg = encodeURIComponent(`Assalam o Alaikum ${cust.name}, Adeel Mobile se.\nAapka plan: ${cust.plan}.\nAapki details dekhne ke liye click karein:\n${refLink}`);
+          waLink = `https://wa.me/${waPhone}?text=${msg}`;
+      }
+
+      html += `
+      <tr>
+        <td><b>${esc(cust.name || 'Unknown')}</b><br><small style="color:#d97706;font-weight:700;">Agent: ${esc(cust.agentName)}</small></td>
+        <td>${esc(cust.phone || 'N/A')}</td>
+        <td>${dateStr}</td>
+        <td>${esc(cust.product)}</td>
+        <td>${esc(cust.plan)}</td>
+        <td>${advance}</td>
+        <td>${profit}</td>
+        <td><span class="status-badge ${daysInfo.color}">${daysInfo.text}</span></td>
+        <td><a href="${waLink}" target="_blank" class="wa-table-btn"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WA</a></td>
+      </tr>
+      `;
+  });
+
+  html += `</tbody></table></div>`;
+  container.innerHTML = html;
 }
 
 loadAdminCustomers();

@@ -5,12 +5,12 @@ const SB_URL = 'https://nqihozwbdrvpyalctwbc.supabase.co';
 const SB_KEY = 'sb_publishable_KQG5u2pwI4QjgYMZsJ97Kw_sTPH1OeL';
 let supabaseClient = null;
 
-// Library load karo (agar pehle se load nahi hai)
 if (window.supabase) {
   supabaseClient = window.supabase.createClient(SB_URL, SB_KEY);
 } else {
   const script = document.createElement('script');
   script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.async = true;
   script.onload = () => {
     supabaseClient = window.supabase.createClient(SB_URL, SB_KEY);
     console.log('Supabase library loaded via app.js');
@@ -31,38 +31,69 @@ const seed=()=>({
   sales:[],verifications:[],purchases:[],cashbook:[],wallets:[],expenses:[]
 });
 
-let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}D=D||seed();
-if(!D.verifications)D.verifications=[];
-if(!D.purchases)D.purchases=[];
-if(!D.cashbook)D.cashbook=[];
-if(!D.wallets)D.wallets=[];
-if(!D.expenses)D.expenses=[];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
-D.settings={...seed().settings,...D.settings};
+let D;
+try {
+  D = JSON.parse(localStorage.getItem(K));
+} catch(e) {}
+D = D || seed();
 
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rs=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
-const v=id=>$(id).value;
-const calc=(p,a,m,k)=>{const t=p*(1+k/100),r=Math.max(t-a,0);return{t,r,m:r/Math.max(m,1)}};
-const paid=s=>s.advance+s.payments.reduce((a,p)=>a+p.amt,0);
-const wa=n=>{n=String(n||D.settings.phone).replace(/\D/g,'');return n.startsWith('0')?'92'+n.slice(1):n};
+if(!D.verifications) D.verifications = [];
+if(!D.purchases) D.purchases = [];
+if(!D.cashbook) D.cashbook = [];
+if(!D.wallets) D.wallets = [];
+if(!D.expenses) D.expenses = [];
 
-let me=null;
-try{const s=localStorage.getItem('am_user');if(s)me=JSON.parse(s)}catch(e){}
+const save = () => {
+  try {
+    localStorage.setItem(K, JSON.stringify(D));
+  } catch(e) {
+    console.warn('Storage quota exceeded or error:', e);
+  }
+};
+
+D.settings = { ...seed().settings, ...D.settings };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs = n => 'Rs ' + Math.round(n).toLocaleString('en-PK');
+const v = id => $(id).value;
+const calc = (p, a, m, k) => {
+  const t = p * (1 + k / 100);
+  const r = Math.max(t - a, 0);
+  return { t, r, m: r / Math.max(m, 1) };
+};
+const paid = s => s.advance + s.payments.reduce((a, p) => a + p.amt, 0);
+const wa = n => {
+  n = String(n || D.settings.phone).replace(/\D/g, '');
+  return n.startsWith('0') ? '92' + n.slice(1) : n;
+};
+
+let me = null;
+try {
+  const s = localStorage.getItem('am_user');
+  if(s) me = JSON.parse(s);
+} catch(e) {}
 
 function checkAuth(){
-  if(!me){window.location.href='index.html';return false;}
+  if(!me){
+    window.location.href = 'index.html';
+    return false;
+  }
   return true;
 }
 
 function modal(h){
   let m = document.getElementById('modal');
-  if(!m) { m = document.createElement('div'); m.id='modal'; document.body.appendChild(m); }
-  m.innerHTML=h?`<div class="ov" onclick="if(event.target==this)modal()"><div class="md">${h}</div></div>`:'';
+  if(!m) {
+    m = document.createElement('div');
+    m.id = 'modal';
+    document.body.appendChild(m);
+  }
+  m.innerHTML = h ? `<div class="ov" onclick="if(event.target==this)modal()"><div class="md">${h}</div></div>` : '';
 }
 
 function logout(){
-  me=null;
-  try{localStorage.removeItem('am_user')}catch(e){}
-  window.location.href='index.html';
+  me = null;
+  try { localStorage.removeItem('am_user'); } catch(e) {}
+  window.location.href = 'index.html';
 }

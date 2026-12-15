@@ -83,7 +83,12 @@ async function fetchData() {
     activeBrands = brands || [];
 
     const { data: users } = await supabaseClient.from('users').select('*').neq('role', 'admin').order('name');
-    allUsers = users || [];
+    
+    // Admin username ko bhi list se nikal dein
+    allUsers = (users || []).filter(u => 
+      u.role !== 'admin' && 
+      (u.login_username || '').toLowerCase() !== 'admin'
+    );
   } catch (err) {
     console.error(err);
   }
