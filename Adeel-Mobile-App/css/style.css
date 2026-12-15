@@ -194,8 +194,6 @@ button:focus, .nav:focus, div[onclick]:focus {
 }
 
 /* 2. Dropdown ke andar wale Sub-modules ki styling */
-/* Agar aapke HTML mein dropdown items ke liye alag class nahi hai, 
-   toh yeh un sab par apply hoga jo nav ke andar hain */
 .side .nav-sub, 
 .side .dropdown-menu a,
 .side .dropdown-menu button,
@@ -264,4 +262,24 @@ button:focus, .nav:focus, div[onclick]:focus {
 .top-tab.active {
   background: var(--pri);
   color: #fff;
+}
+
+/* ========================================== */
+/* SHOP LOGO ANIMATION (NEW)                  */
+/* ========================================== */
+.shop-logo-animated {
+  font-weight: 800;
+  font-size: 18px;
+  background: linear-gradient(90deg, #2563eb, #7c3aed, #2563eb);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 3s linear infinite;
+  display: inline-block;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% center;
+  }
 }

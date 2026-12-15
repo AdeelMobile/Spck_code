@@ -54,7 +54,6 @@
   .brand-profit-item span { font-size: 13px; font-weight: 600; color: var(--ink); }
   .brand-profit-item input { width: 60px; padding: 6px; margin: 0; text-align: center; border-radius: 6px; font-size: 13px; }
   
-  /* Naya Delete Button Style */
   .btn-delete-user {
     width: 100%; margin-top: 15px; padding: 10px; border-radius: 8px;
     background: #fee2e2; color: #dc2626; border: 1px solid #fecaca;
@@ -80,11 +79,9 @@ let pressTimer;
 
 async function fetchData() {
   try {
-    // Brands fetch karo
     const { data: brands } = await supabaseClient.from('brands').select('id, brand').eq('is_active', true);
     activeBrands = brands || [];
 
-    // Users fetch karo
     const { data: users } = await supabaseClient.from('users').select('*').neq('role', 'admin').order('name');
     allUsers = users || [];
   } catch (err) {
@@ -95,7 +92,8 @@ async function fetchData() {
 function getUserListHtml() {
   const filteredUsers = allUsers.filter(u => 
     (u.name && u.name.toLowerCase().includes(userSearch.toLowerCase())) || 
-    (u.login_username && u.login_username.toLowerCase().includes(userSearch.toLowerCase()))
+    (u.login_username && u.login_username.toLowerCase().includes(userSearch.toLowerCase())) ||
+    (u.shop_name && u.shop_name.toLowerCase().includes(userSearch.toLowerCase()))
   );
 
   return filteredUsers.map(u => {
@@ -120,6 +118,7 @@ function getUserListHtml() {
         <div class="user-info">
           <b>${esc(u.name)}</b>
           <small>@${esc(u.login_username)} | ${esc(u.contact || 'No Phone')}</small>
+          ${u.shop_name ? `<small style="color:var(--pri); font-weight:bold;">🏪 ${esc(u.shop_name)}</small>` : ''}
         </div>
         <div class="user-status active">Active</div>
       </div>
@@ -182,6 +181,7 @@ async function loadUsers() {
   const vPass = editUserObj ? esc(editUserObj.pass) : '';
   const vPhone = editUserObj ? esc(editUserObj.contact) : '';
   const vTarget = editUserObj ? editUserObj.sale_target : '';
+  const vShopName = editUserObj ? esc(editUserObj.shop_name || '') : '';
 
   let html = `
   <div class="top"><h2>Users Management</h2></div>
@@ -193,7 +193,7 @@ async function loadUsers() {
 
   <div class="u-panel ${currentTab==='all'?'active':''}">
     <h3>All Users</h3>
-    <input type="text" class="u-search" id="searchUser" placeholder="Search by name or username..." oninput="handleSearch(this.value)" value="${esc(userSearch)}">
+    <input type="text" class="u-search" id="searchUser" placeholder="Search by name, username, or shop..." oninput="handleSearch(this.value)" value="${esc(userSearch)}">
     
     <div id="userListContainer">
       ${getUserListHtml()}
@@ -202,7 +202,11 @@ async function loadUsers() {
 
   <div class="u-panel ${currentTab==='create'?'active':''}">
     <h3>${editUserId ? 'Edit User' : 'Create User'}</h3>
-    <label>Full Name</label>
+    
+    <label>Shop Name (Display Name)</label>
+    <input id="u_shop_name" value="${vShopName}" placeholder="e.g. Adeel Mobile">
+
+    <label>Full Name (Owner)</label>
     <input id="u_name" value="${vName}">
     
     <label>Username</label>
@@ -222,7 +226,6 @@ async function loadUsers() {
       ${editUserId ? `<button class="btn sec" style="flex:1;" onclick="cancelEdit()">Cancel</button>` : ''}
     </div>
     
-    <!-- NAYA DELETE BUTTON -->
     ${editUserId ? `<button class="btn-delete-user" onclick="deleteUser('${editUserId}')">🗑️ Delete User</button>` : ''}
     
   </div>
@@ -251,7 +254,6 @@ function cancelEdit() {
   loadUsers();
 }
 
-// NAYA DELETE FUNCTION
 async function deleteUser(id) {
   const confirmDelete = confirm("Kya aap waqai is user ko delete karna chahte hain? Yeh wapis nahi aayega.");
   if (!confirmDelete) return;
@@ -262,13 +264,14 @@ async function deleteUser(id) {
     
     alert('User deleted successfully!');
     editUserId = null; 
-    switchTab('all'); // Wapis list par le jayega aur list refresh karega
+    switchTab('all'); 
   } catch (err) {
     alert('Error deleting user: ' + err.message);
   }
 }
 
 async function saveUser() {
+  const shopName = v('u_shop_name').trim();
   const name = v('u_name').trim();
   const un = v('u_username').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
   const pass = v('u_pass').trim();
@@ -279,8 +282,8 @@ async function saveUser() {
   
   try {
     if (editUserId) {
-      // UPDATE
       const { error } = await supabaseClient.from('users').update({
+        shop_name: shopName,
         name: name,
         login_username: un,
         pass: pass,
@@ -291,8 +294,8 @@ async function saveUser() {
       if(error) throw error;
       alert('User updated successfully!');
     } else {
-      // CREATE
       const { error } = await supabaseClient.from('users').insert([{
+        shop_name: shopName,
         name: name,
         login_username: un,
         pass: pass,

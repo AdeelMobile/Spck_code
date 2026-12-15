@@ -10,7 +10,7 @@ function shareStoreLink() {
   
   const shareLink = baseUrl + '?user=' + encodeURIComponent(actualUsername);
   
-  const text = encodeURIComponent(`Assalam o Alaikum! Adeel Mobile ki latest phones aur installments dekhne ke liye is link par click karein:\n\n${shareLink}`);
+  const text = encodeURIComponent(`Assalam o Alaikum! ${me.shop_name || 'Adeel Mobile'} ki latest phones aur installments dekhne ke liye is link par click karein:\n\n${shareLink}`);
   
   window.open(`https://wa.me/?text=${text}`, '_blank');
 }
@@ -141,6 +141,9 @@ async function loadDashboard() {
     tickerItems += `<div class="ticker-item">⏳ Loading live product rates...</div>`;
   }
   
+  // --- SHOP NAME ANIMATION LOGIC ---
+  const shopDisplayName = me.shop_name || me.name || 'Adeel Mobile';
+  
   let html = `
   <div class="main-content">
     <div class="top"><h2>Dashboard</h2></div>
@@ -257,6 +260,13 @@ async function loadDashboard() {
   `;
   
   renderApp('My Dashboard', html);
+  
+  // Yahan hum top bar (header) ke andar ke "Hamza Rasheed" ko Shop Name se replace karenge
+  const topBar = document.querySelector('.mbar b');
+  if (topBar) {
+    // Yahan hum animation class laga rahe hain jo website ke logo par lagi hai
+    topBar.innerHTML = `<span class="shop-logo-animated">${esc(shopDisplayName)}</span>`;
+  }
 }
 
 // App ko start karein
